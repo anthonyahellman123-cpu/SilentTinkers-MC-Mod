@@ -36,7 +36,8 @@ public final class TraitAdapterPlan {
         }
 
         List<Decision> decisions = new ArrayList<>();
-        for (ResourceLocation sourceTrait : new java.util.LinkedHashSet<>(sourceTraits)) {
+        for (ResourceLocation sourceTrait : sourceTraits.stream().distinct()
+                .sorted(java.util.Comparator.comparing(ResourceLocation::toString)).toList()) {
             Objects.requireNonNull(sourceTrait, "sourceTrait");
             Definition definition = DEFINITIONS.get(sourceTrait);
             if (contributionLevel == 0) {
@@ -73,7 +74,7 @@ public final class TraitAdapterPlan {
             ResourceLocation target = decision.targetModifier().orElseThrow();
             if (!excluded.contains(target)) result.merge(target, decision.contributionLevel(), Math::max);
         }
-        return Map.copyOf(result);
+        return java.util.Collections.unmodifiableMap(result);
     }
 
     private static Map<ResourceLocation, Definition> definitions() {

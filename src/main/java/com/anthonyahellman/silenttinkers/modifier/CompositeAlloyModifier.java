@@ -61,6 +61,8 @@ public final class CompositeAlloyModifier extends Modifier implements ToolStatsM
                           boolean firstEncounter) {
         if (!firstEncounter) return;
         IMaterialRegistry registry = MaterialRegistry.getInstance();
+        List<TraitForwardingPlan.Decision<ModifierEntry>> allDecisions = new java.util.ArrayList<>();
+        List<String> fingerprints = new java.util.ArrayList<>();
         for (MaterialVariant material : context.getMaterials()) {
             if (!material.getVariant().getId().equals(CompositePickHeadCastingRecipe.MATERIAL)) {
                 continue;
@@ -88,21 +90,26 @@ public final class CompositeAlloyModifier extends Modifier implements ToolStatsM
                     sourceId -> TraitSourceResolver.resolve(sourceId, registeredMaterialIds),
                     resolvedId -> registry.getTraits(new MaterialId(resolvedId), HeadMaterialStats.ID));
 
-            Set<ModifierId> allNativeModifierIds = decisions.stream()
+            allDecisions.addAll(decisions);
+            for (var ignored : decisions) fingerprints.add(composition.fingerprint());
+        }
+        Set<ModifierId> allNativeModifierIds = allDecisions.stream()
                     .flatMap(decision -> decision.forwardedTraits().stream())
                     .map(ModifierEntry::getId)
                     .collect(Collectors.toSet());
             List<TraitAdapterPlan.Decision> supportedAdapters = new java.util.ArrayList<>();
 
-            for (TraitForwardingPlan.Decision<ModifierEntry> decision : decisions) {
-                String decisionKey = composition.fingerprint() + "|" + decision.sourceMaterialId()
+            for (int i = 0; i < allDecisions.size(); i++) {
+                TraitForwardingPlan.Decision<ModifierEntry> decision = allDecisions.get(i);
+                String fingerprint = fingerprints.get(i);
+                String decisionKey = fingerprint + "|" + decision.sourceMaterialId()
                         + "|" + decision.access();
                 Optional<TraitSourceResolver.Resolution> resolution = decision.resolution();
                 if (resolution.isPresent() && !resolution.orElseThrow().resolved()) {
                     if (LOGGED_UNRESOLVED_TRAIT_SOURCES.add(decisionKey)) {
                         SilentTinkersMod.LOGGER.warn(
                                 "[SilentTinkers:TRAIT_SOURCE_UNRESOLVED] composite={} source={} percent={} access={} resolution={} candidates={} -- trait forwarding refused",
-                                composition.fingerprint(), decision.sourceMaterialId(), decision.materialPercent(),
+                                fingerprint, decision.sourceMaterialId(), decision.materialPercent(),
                                 decision.access(), resolution.orElseThrow().status(),
                                 resolution.orElseThrow().candidates());
                     }
@@ -116,7 +123,8 @@ public final class CompositeAlloyModifier extends Modifier implements ToolStatsM
                 for (TraitAdapterPlan.Decision adapter : TraitAdapterPlan.create(
                         MaterialDiscoveryState.silentGearTraits(decision.sourceMaterialId()),
                         decision.contributionLevel(), target ->
-                                new ModifierEntry(new ModifierId(target), 1).isBound())) {
+                                new ModifierEntry(new ModifierId(target), 1).isBound()
+                                && (!target.equals(TraitAdapterPlan.PIXIE_MODIFIER) || PixieModifier.isAvailable()))) {
                     String adapterKey = decisionKey + "|" + adapter.sourceTrait();
                     if (adapter.status() != TraitAdapterPlan.Status.SUPPORTED) {
                         if ((adapter.status() == TraitAdapterPlan.Status.UNSUPPORTED
@@ -124,7 +132,7 @@ public final class CompositeAlloyModifier extends Modifier implements ToolStatsM
                                 && LOGGED_TRAIT_ADAPTERS.add(adapterKey)) {
                             SilentTinkersMod.LOGGER.info(
                                     "[SilentTinkers:TRAIT_FORWARD_UNSUPPORTED] composite={} source={} trait={} kind={} percent={} level={} status={} reason={} -- material remains usable",
-                                    composition.fingerprint(), decision.sourceMaterialId(), adapter.sourceTrait(),
+                                    fingerprint, decision.sourceMaterialId(), adapter.sourceTrait(),
                                     adapter.kind(), decision.materialPercent(), adapter.contributionLevel(),
                                     adapter.status(), adapter.detail());
                         }
@@ -137,7 +145,7 @@ public final class CompositeAlloyModifier extends Modifier implements ToolStatsM
                         if (LOGGED_TRAIT_ADAPTERS.add(adapterKey)) {
                             SilentTinkersMod.LOGGER.info(
                                     "[SilentTinkers:TRAIT_ADAPTER_DUPLICATE] composite={} source={} trait={} target={} -- native material trait retained without duplicate application",
-                                    composition.fingerprint(), decision.sourceMaterialId(), adapter.sourceTrait(), adapted.getId());
+                                    fingerprint, decision.sourceMaterialId(), adapter.sourceTrait(), adapted.getId());
                         }
                         continue;
                     }
@@ -145,7 +153,7 @@ public final class CompositeAlloyModifier extends Modifier implements ToolStatsM
                         if (LOGGED_TRAIT_ADAPTERS.add(adapterKey)) {
                             SilentTinkersMod.LOGGER.warn(
                                     "[SilentTinkers:TRAIT_ADAPTER_UNAVAILABLE] composite={} source={} trait={} target={} -- material remains usable",
-                                    composition.fingerprint(), decision.sourceMaterialId(), adapter.sourceTrait(), adapted.getId());
+                                    fingerprint, decision.sourceMaterialId(), adapter.sourceTrait(), adapted.getId());
                         }
                         continue;
                     }
@@ -154,7 +162,7 @@ public final class CompositeAlloyModifier extends Modifier implements ToolStatsM
                         SilentTinkersMod.LOGGER.info(
                                 "[SilentTinkers:TRAIT_FORWARD_{}] composite={} source={} trait={} target={} percent={} level={}",
                                 adapter.kind() == TraitAdapterPlan.Kind.DIRECT ? "DIRECT" : "ADAPTER",
-                                composition.fingerprint(), decision.sourceMaterialId(), adapter.sourceTrait(), adapted.getId(),
+                                fingerprint, decision.sourceMaterialId(), adapter.sourceTrait(), adapted.getId(),
                                 decision.materialPercent(), adapter.contributionLevel());
                     }
                 }
@@ -166,7 +174,7 @@ public final class CompositeAlloyModifier extends Modifier implements ToolStatsM
                             .orElse("NOT_ELIGIBLE");
                     SilentTinkersMod.LOGGER.info(
                             "[SilentTinkers:TRAIT_FORWARD] composite={} source={} resolved={} resolution={} percent={} access={} level={} available={} forwarded={}",
-                            composition.fingerprint(), decision.sourceMaterialId(), resolved, resolutionMode,
+                            fingerprint, decision.sourceMaterialId(), resolved, resolutionMode,
                             decision.materialPercent(), decision.access(), decision.contributionLevel(), decision.availableTraitCount(),
                             decision.forwardedTraits().size());
                 }
@@ -175,7 +183,6 @@ public final class CompositeAlloyModifier extends Modifier implements ToolStatsM
             TraitAdapterPlan.applications(supportedAdapters,
                             new java.util.ArrayList<net.minecraft.resources.ResourceLocation>(allNativeModifierIds))
                     .forEach((target, level) -> builder.add(new ModifierEntry(new ModifierId(target), level)));
-        }
     }
 
     @Override
