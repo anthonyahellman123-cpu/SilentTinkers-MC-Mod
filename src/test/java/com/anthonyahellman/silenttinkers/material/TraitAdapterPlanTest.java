@@ -32,12 +32,12 @@ final class TraitAdapterPlanTest {
     }
 
     @Test
-    void verifiedDirectMagneticMappingUsesCompositionLevel() {
+    void partialMagneticMappingUsesCompositionLevel() {
         TraitAdapterPlan.Decision decision = TraitAdapterPlan.create(
                 List.of(TraitAdapterPlan.MAGNETIC_TRAIT), 2).get(0);
 
         assertEquals(TraitAdapterPlan.Status.SUPPORTED, decision.status());
-        assertEquals(TraitAdapterPlan.Kind.DIRECT, decision.kind());
+        assertEquals(TraitAdapterPlan.Kind.PARTIAL_EQUIVALENCE, decision.kind());
         assertEquals(TraitAdapterPlan.MAGNETIC_MODIFIER, decision.targetModifier().orElseThrow());
         assertEquals(2, decision.contributionLevel());
     }
