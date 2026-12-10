@@ -32,12 +32,12 @@ final class TraitAdapterPlanTest {
     }
 
     @Test
-    void verifiedDirectMagneticMappingUsesCompositionLevel() {
+    void partialMagneticMappingUsesCompositionLevel() {
         TraitAdapterPlan.Decision decision = TraitAdapterPlan.create(
                 List.of(TraitAdapterPlan.MAGNETIC_TRAIT), 2).get(0);
 
         assertEquals(TraitAdapterPlan.Status.SUPPORTED, decision.status());
-        assertEquals(TraitAdapterPlan.Kind.DIRECT, decision.kind());
+        assertEquals(TraitAdapterPlan.Kind.PARTIAL_EQUIVALENCE, decision.kind());
         assertEquals(TraitAdapterPlan.MAGNETIC_MODIFIER, decision.targetModifier().orElseThrow());
         assertEquals(2, decision.contributionLevel());
     }
@@ -120,6 +120,34 @@ final class TraitAdapterPlanTest {
                 List.of(TraitAdapterPlan.PIXIE_TRAIT, id("destiny:paracausal_burst")), 3);
         assertEquals(first, TraitAdapterPlan.create(
                 List.of(TraitAdapterPlan.PIXIE_TRAIT, id("destiny:paracausal_burst")), 3));
+    }
+
+    @Test
+    void missingPixieDependencyIsNotReportedAsSupported() {
+        var decision = TraitAdapterPlan.create(List.of(TraitAdapterPlan.PIXIE_TRAIT), 4,
+                target -> !target.equals(TraitAdapterPlan.PIXIE_MODIFIER)).get(0);
+        assertEquals(TraitAdapterPlan.Status.TARGET_UNAVAILABLE, decision.status());
+        assertTrue(TraitAdapterPlan.applications(List.of(decision), List.of()).isEmpty());
+    }
+
+    @Test
+    void multipleCompositePlansCollapseAndRespectNativeOverlap() {
+        var first = TraitAdapterPlan.create(List.of(TraitAdapterPlan.PIXIE_TRAIT, TraitAdapterPlan.MAGNETIC_TRAIT), 2);
+        var second = TraitAdapterPlan.create(List.of(TraitAdapterPlan.PIXIE_TRAIT), 4);
+        var combined = new java.util.ArrayList<>(first);
+        combined.addAll(second);
+        assertEquals(Map.of(TraitAdapterPlan.PIXIE_MODIFIER, 4),
+                TraitAdapterPlan.applications(combined, List.of(TraitAdapterPlan.MAGNETIC_MODIFIER)));
+        java.util.Collections.reverse(combined);
+        assertEquals(Map.of(TraitAdapterPlan.PIXIE_MODIFIER, 4),
+                TraitAdapterPlan.applications(combined, List.of(TraitAdapterPlan.MAGNETIC_MODIFIER)));
+    }
+
+    @Test
+    void applicationOrderIsStableAcrossInputOrder() {
+        var decisions = TraitAdapterPlan.create(List.of(TraitAdapterPlan.PIXIE_TRAIT, TraitAdapterPlan.MAGNETIC_TRAIT), 2);
+        assertEquals(List.of(TraitAdapterPlan.PIXIE_MODIFIER, TraitAdapterPlan.MAGNETIC_MODIFIER),
+                List.copyOf(TraitAdapterPlan.applications(decisions, List.of()).keySet()));
     }
 
     private static net.minecraft.resources.ResourceLocation id(String value) {

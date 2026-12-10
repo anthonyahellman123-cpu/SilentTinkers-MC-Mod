@@ -37,17 +37,9 @@ public final class PixieModifier extends Modifier implements AttributesModifierH
     @Override
     public void addAttributes(IToolStackView tool, ModifierEntry modifier, EquipmentSlot slot,
                               BiConsumer<Attribute, AttributeModifier> consumer) {
-        double chance;
-        UUID uuid;
-        if (slot == EquipmentSlot.MAINHAND) {
-            chance = MAIN_HAND_CHANCE_PER_LEVEL * modifier.getLevel();
-            uuid = MAIN_HAND_UUID;
-        } else if (slot == EquipmentSlot.OFFHAND) {
-            chance = OFF_HAND_CHANCE_PER_LEVEL * modifier.getLevel();
-            uuid = OFF_HAND_UUID;
-        } else {
-            return;
-        }
+        double chance = chanceForLevel(modifier.getLevel(), slot);
+        if (chance == 0.0) return;
+        UUID uuid = slot == EquipmentSlot.MAINHAND ? MAIN_HAND_UUID : OFF_HAND_UUID;
 
         Attribute attribute = ForgeRegistries.ATTRIBUTES.getValue(PIXIE_SPAWN_CHANCE);
         if (attribute == null) {
@@ -62,8 +54,13 @@ public final class PixieModifier extends Modifier implements AttributesModifierH
                 chance, AttributeModifier.Operation.ADDITION));
     }
 
+    public static boolean isAvailable() {
+        return ForgeRegistries.ATTRIBUTES.getValue(PIXIE_SPAWN_CHANCE) != null;
+    }
+
     static double chanceForLevel(int level, EquipmentSlot slot) {
-        if (level < 1 || level > 4) throw new IllegalArgumentException("level must be from 1 to 4");
+        if (level < 1) return 0.0;
+        level = Math.min(level, 4);
         return switch (slot) {
             case MAINHAND -> MAIN_HAND_CHANCE_PER_LEVEL * level;
             case OFFHAND -> OFF_HAND_CHANCE_PER_LEVEL * level;

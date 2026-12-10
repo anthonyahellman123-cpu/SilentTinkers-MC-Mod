@@ -36,7 +36,8 @@ public final class TraitAdapterPlan {
         }
 
         List<Decision> decisions = new ArrayList<>();
-        for (ResourceLocation sourceTrait : new java.util.LinkedHashSet<>(sourceTraits)) {
+        for (ResourceLocation sourceTrait : sourceTraits.stream().distinct()
+                .sorted(java.util.Comparator.comparing(ResourceLocation::toString)).toList()) {
             Objects.requireNonNull(sourceTrait, "sourceTrait");
             Definition definition = DEFINITIONS.get(sourceTrait);
             if (contributionLevel == 0) {
@@ -73,17 +74,17 @@ public final class TraitAdapterPlan {
             ResourceLocation target = decision.targetModifier().orElseThrow();
             if (!excluded.contains(target)) result.merge(target, decision.contributionLevel(), Math::max);
         }
-        return Map.copyOf(result);
+        return java.util.Collections.unmodifiableMap(result);
     }
 
     private static Map<ResourceLocation, Definition> definitions() {
         Map<ResourceLocation, Definition> result = new LinkedHashMap<>();
-        result.put(MAGNETIC_TRAIT, new Definition(Kind.DIRECT, Optional.of(MAGNETIC_MODIFIER),
-                "explicit magnetic mapping; Tinkers activation semantics apply"));
+        result.put(MAGNETIC_TRAIT, new Definition(Kind.PARTIAL_EQUIVALENCE, Optional.of(MAGNETIC_MODIFIER),
+                "native Tinkers item attraction; differs from Silent Gear passive activation, range, sneaking and pickup protection"));
         result.put(PIXIE_TRAIT, new Definition(Kind.BEHAVIORAL, Optional.of(PIXIE_MODIFIER),
                 "delegates to Botania's pixie-spawn attribute and damage handler"));
         result.put(WITHER_SKULL_TRAIT, new Definition(Kind.BEHAVIORAL, Optional.empty(),
-                "active projectile-on-swing behavior requires a server-authoritative adapter"));
+                "original SilentCompat trigger, scaling and projectile behavior not independently verified; no safe adapter"));
         return Map.copyOf(result);
     }
 
@@ -120,6 +121,7 @@ public final class TraitAdapterPlan {
 
     public enum Kind {
         DIRECT,
+        PARTIAL_EQUIVALENCE,
         BEHAVIORAL,
         UNCLASSIFIED
     }
