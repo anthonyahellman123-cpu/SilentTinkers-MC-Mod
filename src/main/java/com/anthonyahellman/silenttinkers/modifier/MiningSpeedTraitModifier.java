@@ -32,7 +32,7 @@ public final class MiningSpeedTraitModifier extends Modifier implements BreakSpe
                              Direction sideHit, boolean isEffective, float miningSpeedModifier) {
         var player = event.getEntity();
         if (!isEffective || !tool.hasTag(TinkerTags.Items.HARVEST)
-                || !tool.isSameStack(player.getMainHandItem())
+                || tool.getItem() != player.getMainHandItem().getItem()
                 || !player.getMainHandItem().isCorrectToolForDrops(event.getState())) return;
         float speed = event.getNewSpeed();
         int level = modifier.getLevel();
