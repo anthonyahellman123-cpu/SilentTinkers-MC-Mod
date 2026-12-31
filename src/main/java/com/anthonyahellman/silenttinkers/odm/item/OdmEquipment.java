@@ -151,4 +151,45 @@ public final class OdmEquipment {
         setFuel(stack, fuel(stack) - amount);
         return true;
     }
+
+    public static boolean isCanister(ItemStack stack) {
+        return stack.getItem() instanceof OdmPartItem p && p.role() == Role.CANISTER && readPart(stack).isPresent();
+    }
+
+    public record CanisterSwap(ItemStack harness, ItemStack removed) {}
+
+    /** Swap just one configured tank, preserving total steam and the equipped item's own wear. */
+    public static Optional<CanisterSwap> swapCanister(ItemStack harness, ItemStack replacement, boolean left) {
+        if (!(harness.getItem() instanceof OdmHarnessItem) || !isCanister(replacement)) return Optional.empty();
+        var original = parts(harness);
+        if (original.isEmpty()) return Optional.empty();
+        var updated = new ArrayList<>(original);
+        List<Integer> slots = new ArrayList<>();
+        for (int i = 0; i < updated.size(); i++) if (isCanister(updated.get(i))) slots.add(i);
+        if (slots.size() != 2) return Optional.empty();
+        int index = slots.get(left ? 0 : 1);
+        ItemStack old = updated.get(index).copy();
+        ItemStack other = updated.get(slots.get(left ? 1 : 0));
+        int removedFuel = OdmMaterialStats.removedTankFuel(fuel(harness), capacity(old), capacity(other));
+        setFuel(old, removedFuel);
+        ItemStack incoming = replacement.copy();
+        int newFuel = fuel(harness) - removedFuel + fuel(incoming);
+        updated.set(index, incoming);
+        ItemStack result = harness.copy();
+        assemble(result, updated);
+        setFuel(result, newFuel);
+        return Optional.of(new CanisterSwap(result, old));
+    }
+
+    public record TankTransfer(ItemStack donor, ItemStack receiver) {}
+
+    public static Optional<TankTransfer> transferSteam(ItemStack donor, ItemStack receiver) {
+        if (!isCanister(donor) || !isCanister(receiver)) return Optional.empty();
+        int amount = OdmMaterialStats.transferableFuel(fuel(donor), fuel(receiver), capacity(receiver));
+        if (amount <= 0) return Optional.empty();
+        ItemStack from = donor.copy(), to = receiver.copy();
+        setFuel(from, fuel(from) - amount);
+        setFuel(to, fuel(to) + amount);
+        return Optional.of(new TankTransfer(from, to));
+    }
 }

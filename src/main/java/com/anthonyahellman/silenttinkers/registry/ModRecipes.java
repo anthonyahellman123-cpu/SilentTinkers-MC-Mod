@@ -40,5 +40,12 @@ public final class ModRecipes {
             SERIALIZERS.register("odm_refill", () -> new SimpleCraftingRecipeSerializer<>(
                     (id, category) -> new OdmCraftingRecipe(id, category, OdmCraftingRecipe.Operation.REFILL)));
 
+    public static final RegistryObject<RecipeSerializer<OdmCraftingRecipe>> ODM_SWAP_CANISTER =
+            SERIALIZERS.register("odm_swap_canister", () -> new SimpleCraftingRecipeSerializer<>(
+                    (id, category) -> new OdmCraftingRecipe(id, category, OdmCraftingRecipe.Operation.SWAP_CANISTER)));
+    public static final RegistryObject<RecipeSerializer<OdmCraftingRecipe>> ODM_TRANSFER_STEAM =
+            SERIALIZERS.register("odm_transfer_steam", () -> new SimpleCraftingRecipeSerializer<>(
+                    (id, category) -> new OdmCraftingRecipe(id, category, OdmCraftingRecipe.Operation.TRANSFER_STEAM)));
+
     private ModRecipes() {}
 }

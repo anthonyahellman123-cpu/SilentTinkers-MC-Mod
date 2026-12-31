@@ -26,7 +26,12 @@ the old mod's saved item IDs are not migrated).
    capability also accepts `forge:steam` tagged fluids, input only. The
    initial assembly sums the two tanks' existing charge. Boost costs 8 mB/tick
    at iron efficiency, less at higher efficiency, no cost in creative.
-5. Equip in chest slot. Z/X attach, ALT boosts, B toggles auto-detach, C toggles
+5. Replace an installed canister by crafting the harness with a bound canister:
+   replacement placed before the harness in grid order selects left; after it selects
+   right. The old canister is returned with its proportional share of existing
+   steam. To move steam between standalone canisters, craft a donor first and
+   receiver second: the returned donor keeps any leftover steam.
+6. Equip in chest slot. Z/X attach, ALT boosts, B toggles auto-detach, C toggles
    auto-aim, V cycles hold/toggle; directional keys, jump, control steer.
    The server validates anchors, range and target cone; client gets anchor
    confirmations and removals. Passive swinging remains available without
@@ -58,8 +63,7 @@ estimates remain provisional.
 
 - Material-specific models/textures and per-component wear/repair; current model
   is the user's existing harness geometry plus temporary item icons.
-- Removable/replacement canisters, internal transfer, standalone native steam
-  generator/fluid, Mekanism gas transport, PneumaticCraft air and GregTech
+- Standalone native steam generator/fluid, Mekanism gas transport, PneumaticCraft air and GregTech
   machine-specific integration (the Forge steam tag is a generic bridge only).
 - Curios advanced harness, matched Dragonsteel element trails, autorefill
   modifiers, live material datapack overrides for custom ODM stats.

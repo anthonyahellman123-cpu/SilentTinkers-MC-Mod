@@ -53,4 +53,17 @@ public record OdmMaterialStats(int durability, int armor, double toughness,
     public static int boostCost(double efficiency) {
         return Math.max(1, (int) Math.ceil(8 / clamp(efficiency, .25, 3)));
     }
+
+    /** Allocate the pooled charge proportionally for a removed tank. Rounding
+     * is deterministic and the unallocated remainder stays in the equipped tank. */
+    public static int removedTankFuel(int fuel, int removedCapacity, int otherCapacity) {
+        if (removedCapacity <= 0 || otherCapacity <= 0) return 0;
+        long total = (long) removedCapacity + otherCapacity;
+        long bounded = Math.max(0, Math.min(total, fuel));
+        return (int) (bounded * removedCapacity / total);
+    }
+
+    public static int transferableFuel(int donorFuel, int receiverFuel, int receiverCapacity) {
+        return Math.min(Math.max(0, donorFuel), Math.max(0, receiverCapacity - receiverFuel));
+    }
 }

@@ -7,6 +7,7 @@ import com.anthonyahellman.silenttinkers.odm.item.OdmPartItem;
 import com.anthonyahellman.silenttinkers.registry.ModItems;
 import com.anthonyahellman.silenttinkers.registry.ModRecipes;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.NonNullList;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.ItemStack;
@@ -21,7 +22,7 @@ import java.util.List;
 
 /** Special recipes preserve the exact input composition and never consume extra slots. */
 public final class OdmCraftingRecipe extends CustomRecipe {
-    public enum Operation { BIND, ASSEMBLE, REFILL }
+    public enum Operation { BIND, ASSEMBLE, REFILL, SWAP_CANISTER, TRANSFER_STEAM }
     private final Operation operation;
     public OdmCraftingRecipe(ResourceLocation id, CraftingBookCategory category, Operation operation) {
         super(id, category);
@@ -44,6 +45,8 @@ public final class OdmCraftingRecipe extends CustomRecipe {
                 yield harness;
             }
             case REFILL -> refill(inputs);
+            case SWAP_CANISTER -> swap(inputs).map(OdmEquipment.CanisterSwap::harness).orElse(ItemStack.EMPTY);
+            case TRANSFER_STEAM -> transfer(inputs).map(OdmEquipment.TankTransfer::receiver).orElse(ItemStack.EMPTY);
         };
     }
 
@@ -81,14 +84,46 @@ public final class OdmCraftingRecipe extends CustomRecipe {
         return result;
     }
 
+    private static java.util.Optional<OdmEquipment.CanisterSwap> swap(List<ItemStack> inputs) {
+        if (inputs.size() != 2) return java.util.Optional.empty();
+        boolean left = OdmEquipment.isCanister(inputs.get(0));
+        return OdmEquipment.swapCanister(inputs.get(left ? 1 : 0), inputs.get(left ? 0 : 1), left);
+    }
+
+    private static java.util.Optional<OdmEquipment.TankTransfer> transfer(List<ItemStack> inputs) {
+        return inputs.size() == 2 ? OdmEquipment.transferSteam(inputs.get(0), inputs.get(1)) : java.util.Optional.empty();
+    }
+
+    @Override public NonNullList<ItemStack> getRemainingItems(CraftingContainer grid) {
+        if (operation != Operation.SWAP_CANISTER && operation != Operation.TRANSFER_STEAM)
+            return super.getRemainingItems(grid);
+        NonNullList<ItemStack> remains = NonNullList.withSize(grid.getContainerSize(), ItemStack.EMPTY);
+        List<ItemStack> inputs = new ArrayList<>();
+        List<Integer> slots = new ArrayList<>();
+        for (int i = 0; i < grid.getContainerSize(); i++) {
+            if (!grid.getItem(i).isEmpty()) { inputs.add(grid.getItem(i)); slots.add(i); }
+        }
+        if (operation == Operation.SWAP_CANISTER) {
+            swap(inputs).ifPresent(plan -> {
+                int slot = slots.get(OdmEquipment.isCanister(inputs.get(0)) ? 0 : 1);
+                remains.set(slot, plan.removed());
+            });
+        } else {
+            transfer(inputs).ifPresent(plan -> remains.set(slots.get(0), plan.donor()));
+        }
+        return remains;
+    }
+
     @Override public boolean canCraftInDimensions(int width, int height) {
-        return width * height >= (operation == Operation.ASSEMBLE ? 9 : operation == Operation.BIND ? 2 : 3);
+        return width * height >= (operation == Operation.ASSEMBLE ? 9 : operation == Operation.REFILL ? 3 : 2);
     }
     @Override public RecipeSerializer<?> getSerializer() {
         return switch (operation) {
             case BIND -> ModRecipes.ODM_BIND.get();
             case ASSEMBLE -> ModRecipes.ODM_ASSEMBLE.get();
             case REFILL -> ModRecipes.ODM_REFILL.get();
+            case SWAP_CANISTER -> ModRecipes.ODM_SWAP_CANISTER.get();
+            case TRANSFER_STEAM -> ModRecipes.ODM_TRANSFER_STEAM.get();
         };
     }
 }

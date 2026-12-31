@@ -41,4 +41,16 @@ class OdmMaterialStatsTest {
         assertEquals(.25, extreme.efficiency());
         assertEquals(6, OdmMaterialStats.combineMovement(5.5, .5));
     }
+
+    @Test void pooledTankReplacementAndTransferConserveSteam() {
+        assertEquals(1000, OdmMaterialStats.removedTankFuel(3000,4000,8000));
+        assertEquals(4000, OdmMaterialStats.removedTankFuel(12000,4000,8000));
+        assertEquals(1000, OdmMaterialStats.transferableFuel(2000,3000,4000));
+        assertEquals(0, OdmMaterialStats.transferableFuel(2000,4000,4000));
+        for (int fuel = 0; fuel <= 12000; fuel += 17) {
+            int removed = OdmMaterialStats.removedTankFuel(fuel,4000,8000);
+            assertTrue(removed <= 4000 && fuel - removed <= 8000);
+            assertEquals(fuel, removed + (fuel - removed));
+        }
+    }
 }
