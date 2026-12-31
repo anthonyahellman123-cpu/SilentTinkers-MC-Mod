@@ -53,8 +53,8 @@ public final class BonusDropsTraitModifier extends Modifier implements ProcessLo
         for (int i = 0; i < originalSize; i++) {
             ItemStack original = generatedLoot.get(i);
             if (original.isEmpty()) continue;
-            int[] counts = bonusCounts(original.getCount(), gold, original.is(Profile.GOLD_DIGGER.tag),
-                    imperial, original.is(Profile.IMPERIAL.tag), context.getRandom()::nextFloat);
+            int[] counts = bonusCounts(original.getCount(), gold, original.is(LootTags.GOLD_DIGGER),
+                    imperial, original.is(LootTags.IMPERIAL), context.getRandom()::nextFloat);
             for (int count : counts) appendCopies(generatedLoot, original, count);
         }
     }
@@ -81,16 +81,22 @@ public final class BonusDropsTraitModifier extends Modifier implements ProcessLo
         };
     }
 
-    public enum Profile {
-        GOLD_DIGGER("gold_digger", 0.15f, 0.5f),
-        IMPERIAL("imperial_drops", 0.08f, 1.0f);
+    /** Resolve game registry tag keys only on actual loot processing, not pure formula tests. */
+    private static final class LootTags {
+        private static final TagKey<Item> GOLD_DIGGER =
+                TagKey.create(Registries.ITEM, new ResourceLocation("silentgear", "gold_digger"));
+        private static final TagKey<Item> IMPERIAL =
+                TagKey.create(Registries.ITEM, new ResourceLocation("silentgear", "imperial_drops"));
+    }
 
-        private final TagKey<Item> tag;
+    public enum Profile {
+        GOLD_DIGGER(0.15f, 0.5f),
+        IMPERIAL(0.08f, 1.0f);
+
         private final float chancePerLevel;
         private final float multiplier;
 
-        Profile(String tag, float chancePerLevel, float multiplier) {
-            this.tag = TagKey.create(Registries.ITEM, new ResourceLocation("silentgear", tag));
+        Profile(float chancePerLevel, float multiplier) {
             this.chancePerLevel = chancePerLevel;
             this.multiplier = multiplier;
         }
