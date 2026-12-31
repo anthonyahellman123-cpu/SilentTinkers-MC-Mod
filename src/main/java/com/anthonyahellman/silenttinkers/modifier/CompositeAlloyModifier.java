@@ -30,6 +30,7 @@ import slimeknights.tconstruct.library.module.ModuleHookMap;
 import slimeknights.tconstruct.library.tools.nbt.IToolContext;
 import slimeknights.tconstruct.library.tools.nbt.ModifierNBT;
 import slimeknights.tconstruct.library.tools.definition.module.ToolHooks;
+import slimeknights.tconstruct.library.tools.definition.module.material.MaterialStatsModule;
 import slimeknights.tconstruct.library.tools.stat.ModifierStatsBuilder;
 import slimeknights.tconstruct.library.tools.stat.ToolStats;
 import slimeknights.tconstruct.tools.stats.HeadMaterialStats;
@@ -264,7 +265,14 @@ public final class CompositeAlloyModifier extends Modifier implements ToolStatsM
                 continue;
             }
             AlloyStatSnapshot stats = decoded.orElseThrow();
-            apply(stats, builder, materialHook.scaleStats(context.getDefinition(), index));
+            // Tinkers 3.11.2.166 exposes scales on MaterialStatsModule (including
+            // PartStatsModule), not on ToolMaterialHook as in later snapshots.
+            float scale = 1f;
+            if (materialHook instanceof MaterialStatsModule module) {
+                float[] scales = module.getScales();
+                if (index < scales.length) scale = scales[index];
+            }
+            apply(stats, builder, scale);
             RuntimeBridgeHealth.markCompositeStatsApplied();
             String variantKey = material.getVariant().toString();
             if (LOGGED_STAT_VARIANTS.add(variantKey)) {
