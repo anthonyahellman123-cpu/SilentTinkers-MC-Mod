@@ -35,6 +35,12 @@ public final class TraitAdapterPlan {
     public static final ResourceLocation LUSTROUS_MODIFIER = id("silenttinkers", "lustrous");
     public static final ResourceLocation ANCIENT_MODIFIER = id("silenttinkers", "ancient");
     public static final ResourceLocation FIERY_MODIFIER = id("silenttinkers", "fiery");
+    public static final ResourceLocation GOLD_DIGGER_MODIFIER = id("silenttinkers", "gold_digger");
+    public static final ResourceLocation IMPERIAL_MODIFIER = id("silenttinkers", "imperial");
+    public static final ResourceLocation LUCKY_MODIFIER = id("silenttinkers", "lucky");
+    public static final ResourceLocation CURSED_MODIFIER = id("silenttinkers", "cursed");
+    public static final ResourceLocation REACH_MODIFIER = id("silenttinkers", "reach");
+    public static final ResourceLocation SWIFT_SWIM_MODIFIER = id("silenttinkers", "swift_swim");
     public static final ResourceLocation SILKY_MODIFIER = id("tconstruct", "silky");
     public static final ResourceLocation LUCK_MODIFIER = id("tconstruct", "luck");
     public static final ResourceLocation WITHER_SKULL_TRAIT = id("silentcompat", "wither_skull");
@@ -104,6 +110,7 @@ public final class TraitAdapterPlan {
         cancelOpposites(result, BENDING_MODIFIER, FLEXIBLE_MODIFIER);
         cancelOpposites(result, BRITTLE_MODIFIER, MALLEABLE_MODIFIER);
         cancelOpposites(result, BRITTLE_MODIFIER, STURDY_MODIFIER);
+        cancelOpposites(result, LUCKY_MODIFIER, CURSED_MODIFIER);
         return java.util.Collections.unmodifiableMap(result);
     }
 
@@ -120,7 +127,8 @@ public final class TraitAdapterPlan {
                 || target.equals(FIERY_MODIFIER)) return meleeWeapon;
         if (target.equals(ADAMANT_MODIFIER) || target.equals(AQUATIC_MODIFIER)) return melee;
         if (target.equals(GREEDY_MODIFIER) || target.equals(LUSTROUS_MODIFIER)
-                || target.equals(SILKY_MODIFIER)) return harvest;
+                || target.equals(SILKY_MODIFIER) || target.equals(GOLD_DIGGER_MODIFIER)
+                || target.equals(IMPERIAL_MODIFIER)) return harvest;
         if (target.equals(ANCIENT_MODIFIER)) return melee || harvest;
         return true;
     }
@@ -161,6 +169,12 @@ public final class TraitAdapterPlan {
         addDefaultAdapter(result, LUSTROUS_MODIFIER, "effective harvest: additive light-based speed, sky light preferred over block light");
         addDefaultAdapter(result, ANCIENT_MODIFIER, "25% extra block and mob XP per level, using Forge events");
         addDefaultAdapter(result, FIERY_MODIFIER, "weapon melee: Fire Aspect-equivalent 4 seconds per level, capped at II, no ranged trait");
+        addDefaultAdapter(result, GOLD_DIGGER_MODIFIER, "harvest loot: 15% chance per level for 50% extra tagged drops, rounded to nearest item");
+        addDefaultAdapter(result, IMPERIAL_MODIFIER, "harvest loot: 8% chance per level for 100% extra tagged drops");
+        addDefaultAdapter(result, LUCKY_MODIFIER, "held equipment: +0.5 generic luck per level; cancels Cursed, not Fortune");
+        addDefaultAdapter(result, CURSED_MODIFIER, "held equipment: -0.5 generic luck per level; cancels Lucky");
+        addDefaultAdapter(result, REACH_MODIFIER, "held equipment: +0.5 block reach per level; no entity reach");
+        addDefaultAdapter(result, SWIFT_SWIM_MODIFIER, "held equipment: +0.2 swim speed per level");
         result.put(id("silentgear", "silky"), new Definition(Kind.PARTIAL_EQUIVALENCE,
                 Optional.of(SILKY_MODIFIER), "native Tinkers Silk Touch I on harvest tools; suppress if native Luck is present"));
         result.put(WITHER_SKULL_TRAIT, new Definition(Kind.BEHAVIORAL, Optional.empty(),

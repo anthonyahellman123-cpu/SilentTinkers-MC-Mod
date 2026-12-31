@@ -297,6 +297,39 @@ final class TraitAdapterPlanTest {
                 TraitAdapterPlan.applications(decisions, List.of(TraitAdapterPlan.SILKY_MODIFIER)));
     }
 
+    @Test
+    void bonusLootAndHeldAttributesRespectAvailabilityRolesAndCancellation() {
+        for (String name : List.of("gold_digger", "imperial", "lucky", "cursed", "reach", "swift_swim")) {
+            var target = id("silenttinkers:" + name);
+            assertEquals(TraitAdapterPlan.Status.BELOW_THRESHOLD, adapter(name, 0).status());
+            assertEquals(TraitAdapterPlan.Status.TARGET_UNAVAILABLE,
+                    TraitAdapterPlan.create(List.of(id("silentgear:" + name)), 4, ignored -> false).get(0).status());
+            for (int level = 1; level <= 4; level++) {
+                var decision = adapter(name, level);
+                assertEquals(TraitAdapterPlan.Status.SUPPORTED, decision.status());
+                assertEquals(Map.of(target, level), TraitAdapterPlan.applications(List.of(decision), List.of()));
+                assertTrue(TraitAdapterPlan.applications(List.of(decision), List.of(target)).isEmpty());
+            }
+        }
+        for (var target : List.of(TraitAdapterPlan.GOLD_DIGGER_MODIFIER, TraitAdapterPlan.IMPERIAL_MODIFIER)) {
+            assertTrue(TraitAdapterPlan.isToolApplicable(target, true, false, true));
+            assertTrue(!TraitAdapterPlan.isToolApplicable(target, true, true, false));
+        }
+        assertTrue(TraitAdapterPlan.applications(List.of(adapter("lucky", 2), adapter("cursed", 2)),
+                List.of()).isEmpty());
+        assertEquals(Map.of(TraitAdapterPlan.CURSED_MODIFIER, 1),
+                TraitAdapterPlan.applications(List.of(adapter("lucky", 2), adapter("cursed", 3)), List.of()));
+        assertEquals(Map.of(TraitAdapterPlan.LUCKY_MODIFIER, 3),
+                TraitAdapterPlan.applications(List.of(adapter("lucky", 4), adapter("cursed", 1),
+                        adapter("lucky", 2)), List.of()));
+        assertEquals(Map.of(TraitAdapterPlan.LUCKY_MODIFIER, 4),
+                TraitAdapterPlan.applications(List.of(adapter("lucky", 4), adapter("cursed", 1)),
+                        List.of(TraitAdapterPlan.CURSED_MODIFIER)));
+        // Generic luck is not the native Tinkers fortune/looting modifier.
+        assertEquals(Map.of(TraitAdapterPlan.LUCKY_MODIFIER, 4),
+                TraitAdapterPlan.applications(List.of(adapter("lucky", 4)), List.of(TraitAdapterPlan.LUCK_MODIFIER)));
+    }
+
     private static TraitAdapterPlan.Decision adapter(String name, int level) {
         return TraitAdapterPlan.create(List.of(id("silentgear:" + name)), level).get(0);
     }

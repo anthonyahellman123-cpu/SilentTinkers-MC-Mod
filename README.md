@@ -167,9 +167,10 @@ or unavailable traits are diagnosed without making the material unusable.
 The current adapters cover Magnetic (partial), Pixilate, Venom, Bending, Brittle,
 Flexible, Malleable, Sturdy, Renew, Stellar (self-repair only), Indestructible,
 Holy, Chilled, Adamant and Aquatic (melee only), Greedy, Lustrous, Ancient,
-Fiery (melee only), and Silky (native Tinkers Silk Touch).
+Fiery (melee only), Silky (native Tinkers Silk Touch), Gold Digger, Imperial,
+Lucky, Cursed, Reach, and Swift Swim.
 Adapters are composition-gated, deduplicated across composite parts, and respect
-native Tinkers modifier entries. Conflicting wear adapters cancel by level.
+native Tinkers modifier entries. Conflicting wear and luck adapters cancel by level.
 The `TRAIT_ADAPTER_APPLICATIONS` log shows the final post-cancellation levels.
 See [the trait audit](docs/WO06-trait-audit.md) for default rates, limitations
 and the pending in-game validation matrix.

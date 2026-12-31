@@ -15,18 +15,18 @@ Pixie: behavioral bridge to registered Botania attribute confirmed; Botania hand
 Wither Skull: unsupported; SilentCompat source not located. Do not assume swing trigger or costs without evidence.
 
 ## Silent Gear core inventory (provider constants, exact resource IDs still to verify)
-Enabled adapters: Magnetic, Venom, Indestructible, the five wear traits, Renew/Stellar repair, Holy, Chilled, Adamant, Aquatic, Greedy, Lustrous, Ancient, Fiery and Silky. Other core traits remain investigation-only.
+Enabled adapters: Magnetic, Venom, Indestructible, the five wear traits, Renew/Stellar repair, Holy, Chilled, Adamant, Aquatic, Greedy, Lustrous, Ancient, Fiery, Silky, Gold Digger, Imperial, Lucky, Cursed, Reach and Swift Swim. Pixie is an additional addon adapter. Other core traits remain investigation-only.
 - Simple: ancient, bounce, brilliant, confetti, fireproof, flammable, indestructible, jabberwocky, lustrous, magmatic, multi_break, red_card, snow_walker, spoon, turtle, void_ward, widen. Gear conditions vary; multi_break explicitly unimplemented upstream.
 - Synergy: crude, rustic, synergistic; depends on SG synergy calculation.
 - Durability: bending, brittle, flexible, malleable, sturdy; stock effect values implemented with deterministic cancellation (below).
 - Self repair: renew and stellar repair implemented; stellar armor effects excluded.
-- Attributes: bastion, cursed, lucky, heavy, light, moonwalker, reach, swift_swim; equipment role, cancellation and double-counting need review.
+- Attributes: cursed, lucky, reach and swift_swim implemented for held tools; bastion, heavy, light and moonwalker remain armor/curio-only and deferred.
 - Enchantments: fiery, silky; gear type and level restrictions.
 - Wielder effects: adamant, aquatic, flame_ward, kitty_vision, mighty, stellar; armor piece count/full-set or gear-specific effects.
 - Target effects: venom; default Poison I duration verified and partial melee adapter implemented (see below).
 - Stat modifiers: accelerate, bulky, chipping, crushing, eroded, hard, jagged, organic, sharp, soft; avoid double-counting translated stats.
 - Block placement/filling: crackler, floatstoner, ignite, racker, refractive, terminus, vulcan, road_maker; interaction costs and cooldowns need verification.
-- Other: gold_digger, imperial, cure_poison, cure_wither, chilled, holy, greedy; loot/effect/damage/mining hooks need review.
+- Other: gold_digger, imperial, chilled, holy and greedy implemented with constraints; cure_poison and cure_wither need effect-hook review.
 
 SilentCompat, Tinkers Advanced and Ice & Fire complete inventories outstanding. Native Tinkers traits are not SG adapters.
 
@@ -172,3 +172,61 @@ kills, zero XP, broken tools, and creative. Test Silk Touch on loot tables,
 native Luck installed before/after a composite head, and native Silky overlap.
 Test Fiery at levels I, II and IV against immune and normal mobs; verify
 existing enchantments and modifiers remain intact.
+
+
+## Bonus loot and held attribute bridges
+
+Evidence: pinned stock [trait JSON directory](https://github.com/SilentChaos512/Silent-Gear/tree/89a602a2866ff2746b6e44cdd1d3b79186d85d89/src/generated/resources/data/silentgear/silentgear_traits),
+[BonusDropsTrait](https://github.com/SilentChaos512/Silent-Gear/blob/89a602a2866ff2746b6e44cdd1d3b79186d85d89/src/main/java/net/silentchaos512/gear/gear/trait/BonusDropsTrait.java),
+[BonusDropsTraitLootModifier](https://github.com/SilentChaos512/Silent-Gear/blob/89a602a2866ff2746b6e44cdd1d3b79186d85d89/src/main/java/net/silentchaos512/gear/loot/modifier/BonusDropsTraitLootModifier.java),
+[AttributeTrait](https://github.com/SilentChaos512/Silent-Gear/blob/89a602a2866ff2746b6e44cdd1d3b79186d85d89/src/main/java/net/silentchaos512/gear/gear/trait/AttributeTrait.java),
+[ICoreTool slot policy](https://github.com/SilentChaos512/Silent-Gear/blob/89a602a2866ff2746b6e44cdd1d3b79186d85d89/src/main/java/net/silentchaos512/gear/api/item/ICoreTool.java);
+Tinkers [ProcessLootModifierHook](https://github.com/SlimeKnights/TinkersConstruct/blob/40341d960348b9979e2d5b0794b5325b4f18d12b/src/main/java/slimeknights/tconstruct/library/modifiers/hook/behavior/ProcessLootModifierHook.java) and
+[AttributesModifierHook](https://github.com/SlimeKnights/TinkersConstruct/blob/40341d960348b9979e2d5b0794b5325b4f18d12b/src/main/java/slimeknights/tconstruct/library/modifiers/hook/behavior/AttributesModifierHook.java).
+These snapshots are not independently verified exact release tags.
+
+| Trait | Stock default behavior within levels I–IV | Role |
+| --- | --- | --- |
+| Gold Digger | 15% per level for round(original count × 0.5) extra items matching `silentgear:gold_digger` (stock forge nuggets) | harvest |
+| Imperial | 8% per level for original count extra items matching `silentgear:imperial_drops` (stock forge gems) | harvest |
+| Lucky | +0.5 generic luck per level; cancels Cursed | held tool |
+| Cursed | -0.5 generic luck per level; cancels Lucky | held tool |
+| Reach | +0.5 block reach per level (not entity reach) | held tool |
+| Swift Swim | +0.2 swim speed per level | held tool |
+
+These are partial equivalences. Bonus drops require the Tinkers loot hook
+and matching loot TOOL, a harvest role, and an unbroken tool; original drops
+are preserved. Both traits roll independently once per input stack, using
+the same original count even when datapacks make the tags overlap. Gold
+Digger is the coordinating hook when both traits exist; otherwise Imperial
+handles its own effects. Copies preserve stack NBT and respect stack count
+limits. The actual SG item tags are live; default trait configurations are
+not dynamically reloaded. Results may differ from SG's global loot modifier
+order relative to other mods. Ammo, entity loot without a TOOL parameter,
+and non-Tinkers loot paths are not forwarded by this hook.
+
+Attributes use additive operation with stable, distinct per-trait/per-hand
+UUIDs, including both primary and offhand slots as SG core tools allow.
+Broken Tinkers tools grant none. Gear armor and curio rules are deliberately
+not implemented by this composite-head bridge. Generic luck does not grant
+Fortune or Looting; distinct native Tinkers modifiers remain intact.
+Lucky/Cursed cancel by level within the compatibility adapter set, after
+maximum contribution collapse, leaving native entries untouched. This is
+per tool, not global cancellation across both hands; native SG maximum
+levels above IV are outside current bridge policy.
+
+Synergy traits (Crude, Rustic, Synergistic) modify the whole SG gear synergy
+value within declared ranges, not an isolated material stat. The current
+bridge evaluates SG material stats then substitutes a Tinkers head
+contribution; there is no established equivalent whole-gear synergy input.
+Do not approximate these as flat head buffs or apply them twice. Armor-only
+Bastion, Heavy, Light and Moonwalker remain unsupported rather than
+incorrectly granting armor traits from a held pick head.
+
+Manual regression still pending: compare tagged vs untagged loot, single
+and multi-item stacks, mixed traits on overlapping custom tags, Silk Touch
+and native Fortune, broken tools, and automation with/without loot TOOL.
+For attributes compare main/offhand, both hands together, swapping tools,
+broken recovery, Lucky/Cursed equal and unequal compositions, and verify
+Reach changes only block interaction distance. Confirm attribute removal
+on unequip and no UUID collisions with native modifiers.

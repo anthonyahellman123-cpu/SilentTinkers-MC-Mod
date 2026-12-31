@@ -11,6 +11,8 @@ import com.anthonyahellman.silenttinkers.modifier.ConditionalDamageTraitModifier
 import com.anthonyahellman.silenttinkers.modifier.MiningSpeedTraitModifier;
 import com.anthonyahellman.silenttinkers.modifier.AncientModifier;
 import com.anthonyahellman.silenttinkers.modifier.FieryModifier;
+import com.anthonyahellman.silenttinkers.modifier.BonusDropsTraitModifier;
+import com.anthonyahellman.silenttinkers.modifier.HeldAttributeTraitModifier;
 import slimeknights.tconstruct.library.modifiers.util.ModifierDeferredRegister;
 import slimeknights.tconstruct.library.modifiers.util.StaticModifier;
 
@@ -59,6 +61,19 @@ public final class ModModifiers {
             MODIFIERS.register("ancient", AncientModifier::new);
     public static final StaticModifier<FieryModifier> FIERY =
             MODIFIERS.register("fiery", FieryModifier::new);
+
+    public static final StaticModifier<BonusDropsTraitModifier> GOLD_DIGGER =
+            MODIFIERS.register("gold_digger", () -> new BonusDropsTraitModifier(BonusDropsTraitModifier.Profile.GOLD_DIGGER));
+    public static final StaticModifier<BonusDropsTraitModifier> IMPERIAL =
+            MODIFIERS.register("imperial", () -> new BonusDropsTraitModifier(BonusDropsTraitModifier.Profile.IMPERIAL));
+    public static final StaticModifier<HeldAttributeTraitModifier> LUCKY =
+            MODIFIERS.register("lucky", () -> new HeldAttributeTraitModifier(HeldAttributeTraitModifier.Profile.LUCKY));
+    public static final StaticModifier<HeldAttributeTraitModifier> CURSED =
+            MODIFIERS.register("cursed", () -> new HeldAttributeTraitModifier(HeldAttributeTraitModifier.Profile.CURSED));
+    public static final StaticModifier<HeldAttributeTraitModifier> REACH =
+            MODIFIERS.register("reach", () -> new HeldAttributeTraitModifier(HeldAttributeTraitModifier.Profile.REACH));
+    public static final StaticModifier<HeldAttributeTraitModifier> SWIFT_SWIM =
+            MODIFIERS.register("swift_swim", () -> new HeldAttributeTraitModifier(HeldAttributeTraitModifier.Profile.SWIFT_SWIM));
 
     private ModModifiers() {}
 }

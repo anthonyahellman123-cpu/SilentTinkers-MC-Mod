@@ -45,5 +45,17 @@
   "modifier.silenttinkers.ancient": "Ancient",
   "modifier.silenttinkers.ancient.description": "Earn 25% extra experience per level from mining and slain mobs.",
   "modifier.silenttinkers.fiery": "Fiery",
-  "modifier.silenttinkers.fiery.description": "Successful weapon melee hits ignite targets for four seconds per level."
+  "modifier.silenttinkers.fiery.description": "Successful weapon melee hits ignite targets for four seconds per level.",
+  "modifier.silenttinkers.gold_digger": "Gold Digger",
+  "modifier.silenttinkers.gold_digger.description": "15% chance per level for 50% extra eligible nugget drops.",
+  "modifier.silenttinkers.imperial": "Imperial",
+  "modifier.silenttinkers.imperial.description": "8% chance per level to double eligible gem drops.",
+  "modifier.silenttinkers.lucky": "Lucky",
+  "modifier.silenttinkers.lucky.description": "Adds 0.5 luck per level while held. Cancels Cursed; does not grant Fortune.",
+  "modifier.silenttinkers.cursed": "Cursed",
+  "modifier.silenttinkers.cursed.description": "Subtracts 0.5 luck per level while held. Cancels Lucky.",
+  "modifier.silenttinkers.reach": "Reach",
+  "modifier.silenttinkers.reach.description": "Adds 0.5 block reach per level while held.",
+  "modifier.silenttinkers.swift_swim": "Swift Swim",
+  "modifier.silenttinkers.swift_swim.description": "Adds 0.2 swim speed per level while held."
 }
