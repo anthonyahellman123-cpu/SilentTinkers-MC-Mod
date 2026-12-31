@@ -35,6 +35,8 @@ import slimeknights.tconstruct.tools.stats.HeadMaterialStats;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeSet;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -192,9 +194,20 @@ public final class CompositeAlloyModifier extends Modifier implements ToolStatsM
             }
         }
 
-        TraitAdapterPlan.applications(supportedAdapters,
-                        new java.util.ArrayList<net.minecraft.resources.ResourceLocation>(allNativeModifierIds))
-                .forEach((target, level) -> builder.add(new ModifierEntry(new ModifierId(target), level)));
+        Map<ResourceLocation, Integer> applications = TraitAdapterPlan.applications(supportedAdapters,
+                new java.util.ArrayList<ResourceLocation>(allNativeModifierIds));
+        applications.forEach((target, level) -> builder.add(new ModifierEntry(new ModifierId(target), level)));
+        // Individual TRAIT_FORWARD entries report eligible candidates. Publish the
+        // final post-cancellation levels, including an empty map when all cancel.
+        if (!supportedAdapters.isEmpty()) {
+            String sources = new TreeSet<>(fingerprints).toString();
+            String key = "final|" + sources + "|" + applications;
+            if (LOGGED_TRAIT_ADAPTERS.add(key)) {
+                SilentTinkersMod.LOGGER.info(
+                        "[SilentTinkers:TRAIT_ADAPTER_APPLICATIONS] composites={} finalLevels={}",
+                        sources, applications);
+            }
+        }
     }
 
     @Override

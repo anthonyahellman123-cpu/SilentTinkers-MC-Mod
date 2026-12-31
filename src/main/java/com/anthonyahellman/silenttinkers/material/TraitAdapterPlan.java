@@ -19,6 +19,14 @@ public final class TraitAdapterPlan {
     public static final ResourceLocation MAGNETIC_MODIFIER = id("tconstruct", "magnetic");
     public static final ResourceLocation VENOM_TRAIT = id("silentgear", "venom");
     public static final ResourceLocation VENOM_MODIFIER = id("silenttinkers", "venom");
+    public static final ResourceLocation BENDING_MODIFIER = id("silenttinkers", "bending");
+    public static final ResourceLocation BRITTLE_MODIFIER = id("silenttinkers", "brittle");
+    public static final ResourceLocation FLEXIBLE_MODIFIER = id("silenttinkers", "flexible");
+    public static final ResourceLocation MALLEABLE_MODIFIER = id("silenttinkers", "malleable");
+    public static final ResourceLocation STURDY_MODIFIER = id("silenttinkers", "sturdy");
+    public static final ResourceLocation RENEW_MODIFIER = id("silenttinkers", "renew");
+    public static final ResourceLocation STELLAR_MODIFIER = id("silenttinkers", "stellar");
+    public static final ResourceLocation INDESTRUCTIBLE_MODIFIER = id("silenttinkers", "indestructible");
     public static final ResourceLocation WITHER_SKULL_TRAIT = id("silentcompat", "wither_skull");
 
     private static final Map<ResourceLocation, Definition> DEFINITIONS = definitions();
@@ -74,9 +82,31 @@ public final class TraitAdapterPlan {
         for (Decision decision : decisions) {
             if (decision.status() != Status.SUPPORTED) continue;
             ResourceLocation target = decision.targetModifier().orElseThrow();
-            if (!excluded.contains(target)) result.merge(target, decision.contributionLevel(), Math::max);
+            if (!excluded.contains(target)) {
+                int level = target.equals(INDESTRUCTIBLE_MODIFIER)
+                        ? Math.min(1, decision.contributionLevel()) : decision.contributionLevel();
+                if (level > 0) result.merge(target, level, Math::max);
+            }
         }
+        // Cancel only compatibility adapters: native Tinkers entries must not be rewritten.
+        // Fixed order makes the three-way brittle/malleable/sturdy case independent of
+        // material iteration order. Malleable cancels brittle before sturdy does.
+        cancelOpposites(result, BENDING_MODIFIER, FLEXIBLE_MODIFIER);
+        cancelOpposites(result, BRITTLE_MODIFIER, MALLEABLE_MODIFIER);
+        cancelOpposites(result, BRITTLE_MODIFIER, STURDY_MODIFIER);
         return java.util.Collections.unmodifiableMap(result);
+    }
+
+    private static void cancelOpposites(Map<ResourceLocation, Integer> levels,
+                                        ResourceLocation first, ResourceLocation second) {
+        int a = levels.getOrDefault(first, 0);
+        int b = levels.getOrDefault(second, 0);
+        int shared = Math.min(a, b);
+        if (shared == 0) return;
+        if (a == shared) levels.remove(first);
+        else levels.put(first, a - shared);
+        if (b == shared) levels.remove(second);
+        else levels.put(second, b - shared);
     }
 
     private static Map<ResourceLocation, Definition> definitions() {
@@ -87,9 +117,24 @@ public final class TraitAdapterPlan {
                 "delegates to Botania's pixie-spawn attribute and damage handler"));
         result.put(VENOM_TRAIT, new Definition(Kind.PARTIAL_EQUIVALENCE, Optional.of(VENOM_MODIFIER),
                 "default Silent Gear Poison I duration; successful player melee hits only, no live datapack effect overrides"));
+        addDefaultAdapter(result, BENDING_MODIFIER, "default wear rule: 7.5% per level to reduce damage by one; cancels flexible");
+        addDefaultAdapter(result, BRITTLE_MODIFIER, "default wear rule: 10% per level to increase damage by one; cancelled by malleable or sturdy");
+        addDefaultAdapter(result, FLEXIBLE_MODIFIER, "default wear rule: 7.5% per level to reduce damage by one; cancels bending");
+        addDefaultAdapter(result, MALLEABLE_MODIFIER, "default wear rule: 10% per level to reduce damage by one; cancels brittle");
+        addDefaultAdapter(result, STURDY_MODIFIER, "default wear rule: 17.5% per level to reduce damage by one; cancels remaining brittle");
+        addDefaultAdapter(result, RENEW_MODIFIER, "default inventory repair: 1.8% per level each second to restore durability equal to level");
+        addDefaultAdapter(result, STELLAR_MODIFIER, "default inventory repair: 2% per level each second to restore one durability; armor effects not forwarded");
+        addDefaultAdapter(result, INDESTRUCTIBLE_MODIFIER, "one-level trait cancels normal Tinkers durability damage; direct bypass damage and manual repair remain");
         result.put(WITHER_SKULL_TRAIT, new Definition(Kind.BEHAVIORAL, Optional.empty(),
                 "original SilentCompat trigger, scaling and projectile behavior not independently verified; no safe adapter"));
         return Map.copyOf(result);
+    }
+
+    private static void addDefaultAdapter(Map<ResourceLocation, Definition> result,
+                                          ResourceLocation modifier, String detail) {
+        result.put(id("silentgear", modifier.getPath()),
+                new Definition(Kind.PARTIAL_EQUIVALENCE, Optional.of(modifier),
+                        detail + "; no live trait datapack overrides"));
     }
 
     private static ResourceLocation id(String namespace, String path) {

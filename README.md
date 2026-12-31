@@ -160,8 +160,17 @@ or loads a composite tool that causes Tinkers to rebuild its stats.
 Default trait gates are 25% for the first trait, 50% for the first two traits,
 and 75% for the complete trait package. Set all three values to `0` for the
 deliberately unbalanced mode where every present ingredient receives its full
-native package. Ingredients with no matching Tinkers material are skipped for
-traits but still contribute to Silent Gear's evaluated numeric stats.
+native package. Ingredients without a matching Tinkers material still contribute
+numeric stats and can also receive explicit Silent Gear trait adapters. Unknown
+or unavailable traits are diagnosed without making the material unusable.
+
+The current adapters cover Magnetic (partial), Pixilate, Venom, Bending, Brittle,
+Flexible, Malleable, Sturdy, Renew, Stellar (self-repair only), and Indestructible.
+Adapters are composition-gated, deduplicated across composite parts, and respect
+native Tinkers modifier entries. Conflicting wear adapters cancel by level.
+The `TRAIT_ADAPTER_APPLICATIONS` log shows the final post-cancellation levels.
+See [the trait audit](docs/WO06-trait-audit.md) for default rates, limitations
+and the pending in-game validation matrix.
 
 Starcharge an alloy ingot before melting to test the charged path. Silent Gear's
 evaluated charged stats and the charge level are both preserved through fluid,

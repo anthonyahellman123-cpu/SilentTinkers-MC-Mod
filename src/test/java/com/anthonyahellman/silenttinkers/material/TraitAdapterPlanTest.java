@@ -175,6 +175,79 @@ final class TraitAdapterPlanTest {
                 List.copyOf(TraitAdapterPlan.applications(decisions, List.of()).keySet()));
     }
 
+
+    @Test
+    void durabilityAndRepairAdaptersHonorThresholdsAvailabilityAndLevelCap() {
+        List<String> names = List.of("bending", "brittle", "flexible", "malleable", "sturdy",
+                "renew", "stellar", "indestructible");
+        for (String name : names) {
+            var source = id("silentgear:" + name);
+            var target = id("silenttinkers:" + name);
+            assertEquals(TraitAdapterPlan.Status.BELOW_THRESHOLD,
+                    TraitAdapterPlan.create(List.of(source), 0).get(0).status());
+            assertEquals(TraitAdapterPlan.Status.TARGET_UNAVAILABLE,
+                    TraitAdapterPlan.create(List.of(source), 4, ignored -> false).get(0).status());
+            for (int level = 1; level <= 4; level++) {
+                var decision = TraitAdapterPlan.create(List.of(source), level).get(0);
+                assertEquals(TraitAdapterPlan.Status.SUPPORTED, decision.status());
+                assertEquals(TraitAdapterPlan.Kind.PARTIAL_EQUIVALENCE, decision.kind());
+                assertEquals(target, decision.targetModifier().orElseThrow());
+                assertEquals(Map.of(target, name.equals("indestructible") ? 1 : level),
+                        TraitAdapterPlan.applications(List.of(decision), List.of()));
+            }
+        }
+    }
+
+    @Test
+    void eachConflictingWearPairCancelsEqualLevelsAndRetainsOnlyTheDifference() {
+        List<List<String>> pairs = List.of(List.of("bending", "flexible"),
+                List.of("brittle", "malleable"), List.of("brittle", "sturdy"));
+        for (var pair : pairs) {
+            String first = pair.get(0);
+            String second = pair.get(1);
+            assertTrue(TraitAdapterPlan.applications(List.of(adapter(first, 2), adapter(second, 2)),
+                    List.of()).isEmpty());
+            assertEquals(Map.of(id("silenttinkers:" + first), 2),
+                    TraitAdapterPlan.applications(List.of(adapter(first, 4), adapter(second, 2)), List.of()));
+            assertEquals(Map.of(id("silenttinkers:" + second), 2),
+                    TraitAdapterPlan.applications(List.of(adapter(first, 2), adapter(second, 4)), List.of()));
+        }
+    }
+
+    @Test
+    void cancellationIsDeterministicAcrossCompositePartsAndDoesNotSpendSameLevelTwice() {
+        var combined = new java.util.ArrayList<>(List.of(adapter("brittle", 4), adapter("brittle", 1),
+                adapter("malleable", 3), adapter("sturdy", 2), adapter("renew", 3), adapter("renew", 1),
+                adapter("stellar", 2), adapter("venom", 4)));
+        var expected = Map.of(TraitAdapterPlan.STURDY_MODIFIER, 1, TraitAdapterPlan.RENEW_MODIFIER, 3,
+                TraitAdapterPlan.STELLAR_MODIFIER, 2, TraitAdapterPlan.VENOM_MODIFIER, 4);
+        assertEquals(expected, TraitAdapterPlan.applications(combined, List.of()));
+        java.util.Collections.reverse(combined);
+        assertEquals(expected, TraitAdapterPlan.applications(combined, List.of()));
+    }
+
+    @Test
+    void cancelledOrExcludedAdapterCannotRewriteNativeTrait() {
+        var decisions = List.of(adapter("brittle", 3), adapter("sturdy", 4));
+        assertEquals(Map.of(TraitAdapterPlan.STURDY_MODIFIER, 4),
+                TraitAdapterPlan.applications(decisions, List.of(TraitAdapterPlan.BRITTLE_MODIFIER)));
+        assertEquals(Map.of(TraitAdapterPlan.BRITTLE_MODIFIER, 3),
+                TraitAdapterPlan.applications(decisions, List.of(TraitAdapterPlan.STURDY_MODIFIER)));
+    }
+
+    @Test
+    void anUnavailableOrBelowThresholdOppositeCannotCancelAnEligibleAdapter() {
+        var sturdy = adapter("sturdy", 3);
+        var unavailable = TraitAdapterPlan.create(List.of(id("silentgear:brittle")), 4, target -> false).get(0);
+        var belowThreshold = TraitAdapterPlan.create(List.of(id("silentgear:brittle")), 0).get(0);
+        assertEquals(Map.of(TraitAdapterPlan.STURDY_MODIFIER, 3),
+                TraitAdapterPlan.applications(List.of(sturdy, unavailable, belowThreshold), List.of()));
+    }
+
+    private static TraitAdapterPlan.Decision adapter(String name, int level) {
+        return TraitAdapterPlan.create(List.of(id("silentgear:" + name)), level).get(0);
+    }
+
     private static net.minecraft.resources.ResourceLocation id(String value) {
         return new net.minecraft.resources.ResourceLocation(value);
     }
