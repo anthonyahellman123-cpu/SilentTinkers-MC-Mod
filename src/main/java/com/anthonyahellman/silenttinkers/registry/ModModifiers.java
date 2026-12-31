@@ -110,5 +110,8 @@ public final class ModModifiers {
     public static final StaticModifier<com.anthonyahellman.silenttinkers.modifier.MagmaticModifier> MAGMATIC =
             MODIFIERS.register("magmatic", com.anthonyahellman.silenttinkers.modifier.MagmaticModifier::new);
 
+    public static final StaticModifier<com.anthonyahellman.silenttinkers.modifier.FireproofModifier> FIREPROOF =
+            MODIFIERS.register("fireproof", com.anthonyahellman.silenttinkers.modifier.FireproofModifier::new);
+
     private ModModifiers() {}
 }

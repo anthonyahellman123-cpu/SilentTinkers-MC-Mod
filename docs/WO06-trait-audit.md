@@ -279,8 +279,8 @@ LOWEST priority. The bridge additionally excludes creative, broken and
 ineffective tools; it does not claim identical behavior for every addon AOE
 or automation path or reproduce Silent Gear's exact safe-spawn helper.
 
-Magmatic now has a conservative dedicated harvest-loot bridge (see below); native Autosmelt is not substituted. Fireproof cannot simply map to Netherite because its
-native modifier changes stats and tier along with item-entity survival.
+Magmatic now has a conservative dedicated harvest-loot bridge (see below); native Autosmelt is not substituted. Fireproof uses a dedicated dropped-item fire damage guard rather than Netherite, whose
+native modifier also changes stats and tier.
 Armor-only effects, permanent destruction and fuel semantics are not
 assumed safe for the composite-head bridge.
 
@@ -372,3 +372,6 @@ The bridge checks harvest role, a matching loot tool, block context and non-brok
 
 ### Composite head-role coverage expansion
 Reusable casting now covers pick head, small axe head, small blade, adze head (2 ingots each), hammer head, broad axe head, broad blade (8 each), and large plate (4). These all use the upstream HeadMaterialStats role. Handle, binding, limb and other roles are not treated as head stats. Composite stat deltas respect the tool definition's per-slot stat scaling. Purchased modifier IDs also suppress duplicate adapter applications, without changing native material trait levels.
+
+### Fireproof
+[Upstream stock trait](https://github.com/SilentChaos512/Silent-Gear/blob/89a602a2866ff2746b6e44cdd1d3b79186d85d89/src/generated/resources/data/silentgear/silentgear_traits/fireproof.json) states that the item cannot be destroyed by fire or lava. Bridge caps at one level and cancels only fire-tagged ItemEntity damage. Does not grant player fire resistance, alter enchantment slots, prevent normal despawn or protect from explosions/void. Manual dropped-item tests in fire/lava and unrelated damage remain required.

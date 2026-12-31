@@ -29,7 +29,7 @@ final class OdmMekanismSteam {
         try {
             Class<?> gasStack = Class.forName("mekanism.api.chemical.gas.GasStack");
             handler = Class.forName("mekanism.api.chemical.gas.IGasHandler");
-            Class<?> provider = Class.forName("mekanism.api.chemical.gas.IGasProvider");
+            Class<?> provider = Class.forName("mekanism.api.providers.IGasProvider");
             empty = gasStack.getField("EMPTY").get(null);
             copyWithAmount = gasStack.getConstructor(gasStack, long.class);
             amount = gasStack.getMethod("getAmount");

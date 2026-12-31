@@ -1,6 +1,10 @@
 package com.anthonyahellman.silenttinkers.odm.item;
 
 import com.anthonyahellman.silenttinkers.material.AlloyPayload;
+import com.anthonyahellman.silenttinkers.material.AlloyComposition;
+import com.anthonyahellman.silenttinkers.material.TraitContributionLevel;
+import com.anthonyahellman.silenttinkers.config.SilentTinkersConfig;
+import slimeknights.tconstruct.library.tools.part.IMaterialItem;
 import com.anthonyahellman.silenttinkers.material.MaterialDiscoveryState;
 import com.anthonyahellman.silenttinkers.material.MaterialProfile;
 import com.anthonyahellman.silenttinkers.compat.tconstruct.TinkersStatReader;
@@ -40,12 +44,16 @@ public final class OdmMaterialResolver {
         if (id.getNamespace().equals("iceandfire") && id.getPath().matches("dragonsteel_(fire|ice|lightning)_ingot")) {
             return Optional.of(new OdmMaterialStats(3500, 10, 4, 90, 1.5, 1.4, 4.5, 12000, 1.3, 0, 0));
         }
-        if (stack.is(ModItems.COMPOSITE_ALLOY_SAMPLE.get()) && AlloyPayload.read(stack).isPresent()) {
-            // Core snapshot currently contains durability and tool stats only.
-            // Preserve the composition in the source stack; approximate armor from strength until
-            // the core's armor snapshot is extended.
-            return AlloyPayload.readStats(stack).map(s -> OdmMaterialStats.fromGear(s.durability(),
-                    15 + 4 * Math.log(Math.max(1, s.durability() / 250)), 4, 1, 0, 0, 0));
+        if (stack.is(ModItems.COMPOSITE_ALLOY_SAMPLE.get()) || stack.getItem() instanceof IMaterialItem) {
+            var composition = AlloyPayload.read(stack);
+            if (composition.isPresent()) {
+                // Use the evaluated snapshot, never a placeholder head stat. Armor and
+                // projectile speed aren't in the v1 core snapshot, so retain conservative estimates.
+                int[] traits = movementTraits(composition.get());
+                return AlloyPayload.readStats(stack).map(s -> OdmMaterialStats.fromGear(s.durability(),
+                        15 + 4 * Math.log(Math.max(1, s.durability() / 250)), 4, 1,
+                        traits[0], traits[1], traits[2]));
+            }
         }
         try {
             var material = GearApi.getMaterial(stack);
@@ -85,6 +93,24 @@ public final class OdmMaterialResolver {
             return Optional.empty();
         }
     }
+    private static int[] movementTraits(AlloyComposition composition) {
+        int[] levels = new int[3];
+        for (var ingredient : composition.ingredients()) {
+            int level = TraitContributionLevel.forPercent(
+                    composition.fraction(ingredient.materialId()) * 100, SilentTinkersConfig.traitThresholds());
+            for (var trait : MaterialDiscoveryState.silentGearTraits(ingredient.materialId())) {
+                int index = switch (trait.toString()) {
+                    case "silentgear:light" -> 0;
+                    case "silentgear:heavy" -> 1;
+                    case "silentgear:accelerate" -> 2;
+                    default -> -1;
+                };
+                if (index >= 0) levels[index] = Math.max(levels[index], level);
+            }
+        }
+        return levels;
+    }
+
     private static Optional<OdmMaterialStats> fromTinkers(net.minecraft.resources.ResourceLocation item) {
         return MaterialDiscoveryState.current().flatMap(snapshot -> snapshot.index().get(item))
                 .filter(candidate -> !candidate.ambiguous())

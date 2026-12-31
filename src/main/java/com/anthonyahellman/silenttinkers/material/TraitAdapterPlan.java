@@ -60,6 +60,8 @@ public final class TraitAdapterPlan {
     public static final ResourceLocation LUCK_MODIFIER = id("tconstruct", "luck");
     public static final ResourceLocation WITHER_SKULL_TRAIT = id("silentcompat", "wither_skull");
 
+    public static final ResourceLocation FIREPROOF_MODIFIER = id("silenttinkers", "fireproof");
+
     private static final Map<ResourceLocation, Definition> DEFINITIONS = definitions();
 
     private TraitAdapterPlan() {}
@@ -136,7 +138,7 @@ public final class TraitAdapterPlan {
     }
 
     private static int applicationCap(ResourceLocation target) {
-        if (target.equals(INDESTRUCTIBLE_MODIFIER) || target.equals(SILKY_MODIFIER)
+        if (target.equals(FIREPROOF_MODIFIER) || target.equals(INDESTRUCTIBLE_MODIFIER) || target.equals(SILKY_MODIFIER)
                 || target.equals(CURE_POISON_MODIFIER) || target.equals(CURE_WITHER_MODIFIER)
                 || target.equals(JABBERWOCKY_MODIFIER) || target.equals(MAGMATIC_MODIFIER) || isPlacementAdapter(target)) return 1;
         if (target.equals(FIERY_MODIFIER)) return 2;
@@ -191,6 +193,7 @@ public final class TraitAdapterPlan {
         addDefaultAdapter(result, STURDY_MODIFIER, "default wear rule: 17.5% per level to reduce damage by one; cancels remaining brittle");
         addDefaultAdapter(result, RENEW_MODIFIER, "default inventory repair: 1.8% per level each second to restore durability equal to level");
         addDefaultAdapter(result, STELLAR_MODIFIER, "default inventory repair: 2% per level each second to restore one durability; armor effects not forwarded");
+        addDefaultAdapter(result, FIREPROOF_MODIFIER, "protect dropped modifiable tools from fire-tagged damage only; no changes to tier, durability or despawn");
         addDefaultAdapter(result, INDESTRUCTIBLE_MODIFIER, "one-level trait cancels normal Tinkers durability damage; direct bypass damage and manual repair remain");
         addDefaultAdapter(result, HOLY_MODIFIER, "weapon melee: +2 damage per level against inverted heal/harm targets");
         addDefaultAdapter(result, CHILLED_MODIFIER, "weapon melee: +2 damage per level against fire-immune targets, applied once");

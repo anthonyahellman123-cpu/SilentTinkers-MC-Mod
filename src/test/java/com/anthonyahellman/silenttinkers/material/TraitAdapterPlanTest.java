@@ -403,4 +403,10 @@ final class TraitAdapterPlanTest {
         assertFalse(TraitAdapterPlan.isToolApplicable(target, true, true, false));
         assertTrue(TraitAdapterPlan.isToolApplicable(target, false, false, true));
     }
+    @Test void fireproofIsSingleLevelAndDoesNotDuplicateNativeTarget() {
+        var decisions = List.of(adapter("fireproof", 4));
+        var target = TraitAdapterPlan.FIREPROOF_MODIFIER;
+        assertEquals(Map.of(target, 1), TraitAdapterPlan.applications(decisions, List.of()));
+        assertTrue(TraitAdapterPlan.applications(decisions, List.of(target)).isEmpty());
+    }
 }
