@@ -165,7 +165,9 @@ numeric stats and can also receive explicit Silent Gear trait adapters. Unknown
 or unavailable traits are diagnosed without making the material unusable.
 
 The current adapters cover Magnetic (partial), Pixilate, Venom, Bending, Brittle,
-Flexible, Malleable, Sturdy, Renew, Stellar (self-repair only), and Indestructible.
+Flexible, Malleable, Sturdy, Renew, Stellar (self-repair only), Indestructible,
+Holy, Chilled, Adamant and Aquatic (melee only), Greedy, Lustrous, Ancient,
+Fiery (melee only), and Silky (native Tinkers Silk Touch).
 Adapters are composition-gated, deduplicated across composite parts, and respect
 native Tinkers modifier entries. Conflicting wear adapters cancel by level.
 The `TRAIT_ADAPTER_APPLICATIONS` log shows the final post-cancellation levels.

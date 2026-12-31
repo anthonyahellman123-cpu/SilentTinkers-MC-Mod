@@ -27,6 +27,16 @@ public final class TraitAdapterPlan {
     public static final ResourceLocation RENEW_MODIFIER = id("silenttinkers", "renew");
     public static final ResourceLocation STELLAR_MODIFIER = id("silenttinkers", "stellar");
     public static final ResourceLocation INDESTRUCTIBLE_MODIFIER = id("silenttinkers", "indestructible");
+    public static final ResourceLocation HOLY_MODIFIER = id("silenttinkers", "holy");
+    public static final ResourceLocation CHILLED_MODIFIER = id("silenttinkers", "chilled");
+    public static final ResourceLocation ADAMANT_MODIFIER = id("silenttinkers", "adamant");
+    public static final ResourceLocation AQUATIC_MODIFIER = id("silenttinkers", "aquatic");
+    public static final ResourceLocation GREEDY_MODIFIER = id("silenttinkers", "greedy");
+    public static final ResourceLocation LUSTROUS_MODIFIER = id("silenttinkers", "lustrous");
+    public static final ResourceLocation ANCIENT_MODIFIER = id("silenttinkers", "ancient");
+    public static final ResourceLocation FIERY_MODIFIER = id("silenttinkers", "fiery");
+    public static final ResourceLocation SILKY_MODIFIER = id("tconstruct", "silky");
+    public static final ResourceLocation LUCK_MODIFIER = id("tconstruct", "luck");
     public static final ResourceLocation WITHER_SKULL_TRAIT = id("silentcompat", "wither_skull");
 
     private static final Map<ResourceLocation, Definition> DEFINITIONS = definitions();
@@ -82,9 +92,9 @@ public final class TraitAdapterPlan {
         for (Decision decision : decisions) {
             if (decision.status() != Status.SUPPORTED) continue;
             ResourceLocation target = decision.targetModifier().orElseThrow();
-            if (!excluded.contains(target)) {
-                int level = target.equals(INDESTRUCTIBLE_MODIFIER)
-                        ? Math.min(1, decision.contributionLevel()) : decision.contributionLevel();
+            if (!excluded.contains(target)
+                    && !(target.equals(SILKY_MODIFIER) && excluded.contains(LUCK_MODIFIER))) {
+                int level = Math.min(decision.contributionLevel(), applicationCap(target));
                 if (level > 0) result.merge(target, level, Math::max);
             }
         }
@@ -95,6 +105,24 @@ public final class TraitAdapterPlan {
         cancelOpposites(result, BRITTLE_MODIFIER, MALLEABLE_MODIFIER);
         cancelOpposites(result, BRITTLE_MODIFIER, STURDY_MODIFIER);
         return java.util.Collections.unmodifiableMap(result);
+    }
+
+    private static int applicationCap(ResourceLocation target) {
+        if (target.equals(INDESTRUCTIBLE_MODIFIER) || target.equals(SILKY_MODIFIER)) return 1;
+        if (target.equals(FIERY_MODIFIER)) return 2;
+        return 4;
+    }
+
+    /** A role-restricted trait must never leak onto a tool of the wrong type. */
+    public static boolean isToolApplicable(ResourceLocation target, boolean melee, boolean meleeWeapon,
+                                           boolean harvest) {
+        if (target.equals(HOLY_MODIFIER) || target.equals(CHILLED_MODIFIER)
+                || target.equals(FIERY_MODIFIER)) return meleeWeapon;
+        if (target.equals(ADAMANT_MODIFIER) || target.equals(AQUATIC_MODIFIER)) return melee;
+        if (target.equals(GREEDY_MODIFIER) || target.equals(LUSTROUS_MODIFIER)
+                || target.equals(SILKY_MODIFIER)) return harvest;
+        if (target.equals(ANCIENT_MODIFIER)) return melee || harvest;
+        return true;
     }
 
     private static void cancelOpposites(Map<ResourceLocation, Integer> levels,
@@ -125,6 +153,16 @@ public final class TraitAdapterPlan {
         addDefaultAdapter(result, RENEW_MODIFIER, "default inventory repair: 1.8% per level each second to restore durability equal to level");
         addDefaultAdapter(result, STELLAR_MODIFIER, "default inventory repair: 2% per level each second to restore one durability; armor effects not forwarded");
         addDefaultAdapter(result, INDESTRUCTIBLE_MODIFIER, "one-level trait cancels normal Tinkers durability damage; direct bypass damage and manual repair remain");
+        addDefaultAdapter(result, HOLY_MODIFIER, "weapon melee: +2 damage per level against inverted heal/harm targets");
+        addDefaultAdapter(result, CHILLED_MODIFIER, "weapon melee: +2 damage per level against fire-immune targets, applied once");
+        addDefaultAdapter(result, ADAMANT_MODIFIER, "melee: +2 damage per level against targets above 21 max health; armor effect excluded");
+        addDefaultAdapter(result, AQUATIC_MODIFIER, "melee: +2 damage per level against underwater-breathing targets; armor effect excluded");
+        addDefaultAdapter(result, GREEDY_MODIFIER, "effective ore mining: current speed multiplied by 1.2 times level; honors declared ore filter");
+        addDefaultAdapter(result, LUSTROUS_MODIFIER, "effective harvest: additive light-based speed, sky light preferred over block light");
+        addDefaultAdapter(result, ANCIENT_MODIFIER, "25% extra block and mob XP per level, using Forge events");
+        addDefaultAdapter(result, FIERY_MODIFIER, "weapon melee: Fire Aspect-equivalent 4 seconds per level, capped at II, no ranged trait");
+        result.put(id("silentgear", "silky"), new Definition(Kind.PARTIAL_EQUIVALENCE,
+                Optional.of(SILKY_MODIFIER), "native Tinkers Silk Touch I on harvest tools; suppress if native Luck is present"));
         result.put(WITHER_SKULL_TRAIT, new Definition(Kind.BEHAVIORAL, Optional.empty(),
                 "original SilentCompat trigger, scaling and projectile behavior not independently verified; no safe adapter"));
         return Map.copyOf(result);

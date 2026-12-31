@@ -12,6 +12,7 @@ import com.anthonyahellman.silenttinkers.material.TraitForwardingPlan;
 import com.anthonyahellman.silenttinkers.material.TraitSourceResolver;
 import com.anthonyahellman.silenttinkers.recipe.CompositePickHeadCastingRecipe;
 import net.minecraft.resources.ResourceLocation;
+import slimeknights.tconstruct.common.TinkerTags;
 import net.minecraft.world.item.Tier;
 import net.minecraftforge.common.TierSortingRegistry;
 import slimeknights.tconstruct.library.materials.IMaterialRegistry;
@@ -149,8 +150,17 @@ public final class CompositeAlloyModifier extends Modifier implements ToolStatsM
                     continue;
                 }
 
-                ModifierEntry adapted = new ModifierEntry(
-                        new ModifierId(adapter.targetModifier().orElseThrow()), adapter.contributionLevel());
+                ResourceLocation target = adapter.targetModifier().orElseThrow();
+                if (!TraitAdapterPlan.isToolApplicable(target, context.hasTag(TinkerTags.Items.MELEE),
+                        context.hasTag(TinkerTags.Items.MELEE_WEAPON), context.hasTag(TinkerTags.Items.HARVEST))) {
+                    if (LOGGED_TRAIT_ADAPTERS.add(adapterKey + "|" + context.getItem())) {
+                        SilentTinkersMod.LOGGER.info(
+                                "[SilentTinkers:TRAIT_ADAPTER_WRONG_TOOL_ROLE] composite={} trait={} tool={}",
+                                fingerprint, adapter.sourceTrait(), context.getItem());
+                    }
+                    continue;
+                }
+                ModifierEntry adapted = new ModifierEntry(new ModifierId(target), adapter.contributionLevel());
                 if (allNativeModifierIds.contains(adapted.getId())) {
                     if (LOGGED_TRAIT_ADAPTERS.add(adapterKey)) {
                         SilentTinkersMod.LOGGER.info(
@@ -194,8 +204,17 @@ public final class CompositeAlloyModifier extends Modifier implements ToolStatsM
             }
         }
 
-        Map<ResourceLocation, Integer> applications = TraitAdapterPlan.applications(supportedAdapters,
-                new java.util.ArrayList<ResourceLocation>(allNativeModifierIds));
+        // Preserve existing purchased Silk Touch or Fortune as well as native material
+        // traits. Do not let the bridge insert Silk Touch on a tool already using Luck.
+        List<ResourceLocation> exclusions = new java.util.ArrayList<>();
+        allNativeModifierIds.forEach(id -> exclusions.add(new ResourceLocation(id.getNamespace(), id.getPath())));
+        context.getUpgrades().forEach(entry -> {
+            ResourceLocation id = new ResourceLocation(entry.getId().getNamespace(), entry.getId().getPath());
+            if (id.equals(TraitAdapterPlan.LUCK_MODIFIER) || id.equals(TraitAdapterPlan.SILKY_MODIFIER)) {
+                exclusions.add(id);
+            }
+        });
+        Map<ResourceLocation, Integer> applications = TraitAdapterPlan.applications(supportedAdapters, exclusions);
         applications.forEach((target, level) -> builder.add(new ModifierEntry(new ModifierId(target), level)));
         // Individual TRAIT_FORWARD entries report eligible candidates. Publish the
         // final post-cancellation levels, including an empty map when all cancel.

@@ -29,5 +29,21 @@
   "tooltip.silenttinkers.mining_speed": "Mining speed: %s",
   "tooltip.silenttinkers.melee_damage": "Melee damage: %s",
   "tooltip.silenttinkers.attack_speed": "Attack speed: %s",
-  "tooltip.silenttinkers.harvest_tier": "Harvest tier: %s"
+  "tooltip.silenttinkers.harvest_tier": "Harvest tier: %s",
+  "modifier.silenttinkers.holy": "Holy",
+  "modifier.silenttinkers.holy.description": "+2 melee damage per level against enemies harmed by healing.",
+  "modifier.silenttinkers.chilled": "Chilled",
+  "modifier.silenttinkers.chilled.description": "+2 melee damage per level against fire-immune enemies.",
+  "modifier.silenttinkers.adamant": "Adamant",
+  "modifier.silenttinkers.adamant.description": "+2 melee damage per level against enemies with more than 21 maximum health.",
+  "modifier.silenttinkers.aquatic": "Aquatic",
+  "modifier.silenttinkers.aquatic.description": "+2 melee damage per level against enemies that can breathe underwater.",
+  "modifier.silenttinkers.greedy": "Greedy",
+  "modifier.silenttinkers.greedy.description": "Effective ore mining speed is multiplied by 1.2 times the trait level.",
+  "modifier.silenttinkers.lustrous": "Lustrous",
+  "modifier.silenttinkers.lustrous.description": "Increases effective mining speed in bright surroundings. Sky light is more effective.",
+  "modifier.silenttinkers.ancient": "Ancient",
+  "modifier.silenttinkers.ancient.description": "Earn 25% extra experience per level from mining and slain mobs.",
+  "modifier.silenttinkers.fiery": "Fiery",
+  "modifier.silenttinkers.fiery.description": "Successful weapon melee hits ignite targets for four seconds per level."
 }

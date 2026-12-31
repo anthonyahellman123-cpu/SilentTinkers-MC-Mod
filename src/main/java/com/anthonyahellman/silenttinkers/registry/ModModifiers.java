@@ -7,6 +7,10 @@ import com.anthonyahellman.silenttinkers.modifier.VenomModifier;
 import com.anthonyahellman.silenttinkers.modifier.DurabilityTraitModifier;
 import com.anthonyahellman.silenttinkers.modifier.RepairTraitModifier;
 import com.anthonyahellman.silenttinkers.modifier.IndestructibleModifier;
+import com.anthonyahellman.silenttinkers.modifier.ConditionalDamageTraitModifier;
+import com.anthonyahellman.silenttinkers.modifier.MiningSpeedTraitModifier;
+import com.anthonyahellman.silenttinkers.modifier.AncientModifier;
+import com.anthonyahellman.silenttinkers.modifier.FieryModifier;
 import slimeknights.tconstruct.library.modifiers.util.ModifierDeferredRegister;
 import slimeknights.tconstruct.library.modifiers.util.StaticModifier;
 
@@ -38,6 +42,23 @@ public final class ModModifiers {
             MODIFIERS.register("stellar", () -> new RepairTraitModifier(RepairTraitModifier.Profile.STELLAR));
     public static final StaticModifier<IndestructibleModifier> INDESTRUCTIBLE =
             MODIFIERS.register("indestructible", IndestructibleModifier::new);
+
+    public static final StaticModifier<ConditionalDamageTraitModifier> HOLY =
+            MODIFIERS.register("holy", () -> new ConditionalDamageTraitModifier(ConditionalDamageTraitModifier.Profile.HOLY));
+    public static final StaticModifier<ConditionalDamageTraitModifier> CHILLED =
+            MODIFIERS.register("chilled", () -> new ConditionalDamageTraitModifier(ConditionalDamageTraitModifier.Profile.CHILLED));
+    public static final StaticModifier<ConditionalDamageTraitModifier> ADAMANT =
+            MODIFIERS.register("adamant", () -> new ConditionalDamageTraitModifier(ConditionalDamageTraitModifier.Profile.ADAMANT));
+    public static final StaticModifier<ConditionalDamageTraitModifier> AQUATIC =
+            MODIFIERS.register("aquatic", () -> new ConditionalDamageTraitModifier(ConditionalDamageTraitModifier.Profile.AQUATIC));
+    public static final StaticModifier<MiningSpeedTraitModifier> GREEDY =
+            MODIFIERS.register("greedy", () -> new MiningSpeedTraitModifier(MiningSpeedTraitModifier.Profile.GREEDY));
+    public static final StaticModifier<MiningSpeedTraitModifier> LUSTROUS =
+            MODIFIERS.register("lustrous", () -> new MiningSpeedTraitModifier(MiningSpeedTraitModifier.Profile.LUSTROUS));
+    public static final StaticModifier<AncientModifier> ANCIENT =
+            MODIFIERS.register("ancient", AncientModifier::new);
+    public static final StaticModifier<FieryModifier> FIERY =
+            MODIFIERS.register("fiery", FieryModifier::new);
 
     private ModModifiers() {}
 }

@@ -15,7 +15,7 @@ Pixie: behavioral bridge to registered Botania attribute confirmed; Botania hand
 Wither Skull: unsupported; SilentCompat source not located. Do not assume swing trigger or costs without evidence.
 
 ## Silent Gear core inventory (provider constants, exact resource IDs still to verify)
-Enabled adapters: Magnetic, Venom, Indestructible, the five wear traits, and Renew/Stellar repair. Other core traits are investigation-only.
+Enabled adapters: Magnetic, Venom, Indestructible, the five wear traits, Renew/Stellar repair, Holy, Chilled, Adamant, Aquatic, Greedy, Lustrous, Ancient, Fiery and Silky. Other core traits remain investigation-only.
 - Simple: ancient, bounce, brilliant, confetti, fireproof, flammable, indestructible, jabberwocky, lustrous, magmatic, multi_break, red_card, snow_walker, spoon, turtle, void_ward, widen. Gear conditions vary; multi_break explicitly unimplemented upstream.
 - Synergy: crude, rustic, synergistic; depends on SG synergy calculation.
 - Durability: bending, brittle, flexible, malleable, sturdy; stock effect values implemented with deterministic cancellation (below).
@@ -115,3 +115,60 @@ unaffected. Stellar armor-specific potion effects are not implemented.
 5. Verify ordinary damage does not consume Indestructible tool durability and
    normal manual repair is still possible. Deliberate direct-damage abilities
    are outside this adapter's guarantee.
+
+## Combat, mining and enchantment bridges
+
+Evidence: pinned Silent Gear source [default trait JSON](https://github.com/SilentChaos512/Silent-Gear/tree/89a602a2866ff2746b6e44cdd1d3b79186d85d89/src/generated/resources/data/silentgear/silentgear_traits),
+[DamageTypeTrait](https://github.com/SilentChaos512/Silent-Gear/blob/89a602a2866ff2746b6e44cdd1d3b79186d85d89/src/main/java/net/silentchaos512/gear/gear/trait/DamageTypeTrait.java),
+[GearEvents](https://github.com/SilentChaos512/Silent-Gear/blob/89a602a2866ff2746b6e44cdd1d3b79186d85d89/src/main/java/net/silentchaos512/gear/event/GearEvents.java),
+[BlockMiningSpeedTrait](https://github.com/SilentChaos512/Silent-Gear/blob/89a602a2866ff2746b6e44cdd1d3b79186d85d89/src/main/java/net/silentchaos512/gear/gear/trait/BlockMiningSpeedTrait.java),
+[EnchantmentTrait](https://github.com/SilentChaos512/Silent-Gear/blob/89a602a2866ff2746b6e44cdd1d3b79186d85d89/src/main/java/net/silentchaos512/gear/gear/trait/EnchantmentTrait.java).
+Tinkers: [melee damage hook](https://github.com/SlimeKnights/TinkersConstruct/blob/40341d960348b9979e2d5b0794b5325b4f18d12b/src/main/java/slimeknights/tconstruct/library/modifiers/hook/combat/MeleeDamageModifierHook.java),
+[break speed hook](https://github.com/SlimeKnights/TinkersConstruct/blob/40341d960348b9979e2d5b0794b5325b4f18d12b/src/main/java/slimeknights/tconstruct/library/modifiers/hook/mining/BreakSpeedModifierHook.java),
+[native silky](https://github.com/SlimeKnights/TinkersConstruct/blob/40341d960348b9979e2d5b0794b5325b4f18d12b/src/generated/resources/data/tconstruct/tinkering/modifiers/silky.json),
+[native luck](https://github.com/SlimeKnights/TinkersConstruct/blob/40341d960348b9979e2d5b0794b5325b4f18d12b/src/generated/resources/data/tconstruct/tinkering/modifiers/luck.json).
+As above, these are development snapshots rather than independently verified exact release tags.
+
+| Trait | Bridge effect | Tool role |
+| --- | --- | --- |
+| Holy | +2 damage per level for inverted healing/harming targets | melee weapon |
+| Chilled | +2 damage per level for fire-immune targets | melee weapon |
+| Adamant | +2 damage per level for targets with max HP > 21 | melee tool |
+| Aquatic | +2 damage per level for targets that can breathe underwater | melee tool |
+| Greedy | current speed × 1.2 × level on effective ore blocks | harvest |
+| Lustrous | add floor(4 × level × max(sky, floor(block × 3/4)) / 15) | harvest |
+| Ancient | 25% bonus experience per level, rounded down | melee or harvest |
+| Fiery | 4/8 seconds of fire at I/II on successful melee hits | melee weapon |
+| Silky | native Tinkers Silk Touch I | harvest |
+
+These are partial equivalences, with intentional constraints. Holy, Chilled,
+Fiery require Tinkers' melee weapon tag; an ordinary pickaxe is not promoted
+into a sword. Adamant/Aquatic do not transfer armor buffs. All damage bonuses
+run once in the melee pipeline, before critical calculation (not identical to
+Silent Gear's Forge event timing); Chilled's duplicate upstream attack/hurt
+event path is deliberately not reproduced. Greedy uses the verified unusual
+level multiplier but honors the declared ore tag and effective-tool gate;
+the upstream code does not check its configured block filter. Lustrous uses
+player-position light, not target-block light. XP uses Forge events, existing
+XP is retained, zero drops are not resurrected, and creative or broken tools
+are excluded. Effects from other mods' XP events may compose differently.
+
+Fiery is a behavior bridge rather than permanent vanilla enchantment NBT.
+It caps at II, uses server player successful melee hits, skips existing
+real Fire Aspect enchantments, and does not implement Flame on ranged weapons.
+Tinkers' native fiery duration differs (5 seconds per level), so it is not
+substituted. Silky uses Tinkers' native Silk Touch behavior; with native or
+purchased Luck/fortune modifier present the adapter is suppressed to avoid
+overriding native intent. Arbitrary third-party or externally injected Fortune
+sources are not yet covered by this native-ID check. Native modifier entries
+are never removed. Pure planner tests cover role restrictions, caps, conflicts
+and duplicate collapse; runtime tests below remain pending.
+
+Manual validation: compare damage on ordinary mobs, undead, fire-immune mobs,
+targets above and below 21 HP, and water-breathing targets. Test critical hits,
+offhand and failed hits. Compare Greedy on tagged ores vs stone and Lustrous
+at sky light 15, block light 15, and darkness. Confirm XP for ore and player
+kills, zero XP, broken tools, and creative. Test Silk Touch on loot tables,
+native Luck installed before/after a composite head, and native Silky overlap.
+Test Fiery at levels I, II and IV against immune and normal mobs; verify
+existing enchantments and modifiers remain intact.

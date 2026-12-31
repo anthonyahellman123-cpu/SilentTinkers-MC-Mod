@@ -244,6 +244,59 @@ final class TraitAdapterPlanTest {
                 TraitAdapterPlan.applications(List.of(sturdy, unavailable, belowThreshold), List.of()));
     }
 
+
+    @Test
+    void combatMiningAndEnchantmentsHaveExplicitTargetsAndCaps() {
+        for (String name : List.of("holy", "chilled", "adamant", "aquatic", "greedy",
+                "lustrous", "ancient", "fiery", "silky")) {
+            var target = id((name.equals("silky") ? "tconstruct:" : "silenttinkers:") + name);
+            assertEquals(TraitAdapterPlan.Status.BELOW_THRESHOLD, adapter(name, 0).status());
+            assertEquals(TraitAdapterPlan.Status.TARGET_UNAVAILABLE,
+                    TraitAdapterPlan.create(List.of(id("silentgear:" + name)), 4, ignored -> false).get(0).status());
+            for (int level = 1; level <= 4; level++) {
+                var decision = adapter(name, level);
+                assertEquals(TraitAdapterPlan.Status.SUPPORTED, decision.status());
+                assertEquals(target, decision.targetModifier().orElseThrow());
+                int cap = name.equals("silky") ? 1 : name.equals("fiery") ? 2 : 4;
+                assertEquals(Map.of(target, Math.min(cap, level)),
+                        TraitAdapterPlan.applications(List.of(decision), List.of()));
+            }
+        }
+    }
+
+    @Test
+    void roleFiltersSeparateWeaponsFromHarvestToolsAndKeepExistingAdapters() {
+        for (var target : List.of(TraitAdapterPlan.HOLY_MODIFIER, TraitAdapterPlan.CHILLED_MODIFIER,
+                TraitAdapterPlan.FIERY_MODIFIER)) {
+            assertTrue(TraitAdapterPlan.isToolApplicable(target, true, true, false));
+            assertTrue(!TraitAdapterPlan.isToolApplicable(target, true, false, true));
+        }
+        for (var target : List.of(TraitAdapterPlan.GREEDY_MODIFIER, TraitAdapterPlan.LUSTROUS_MODIFIER,
+                TraitAdapterPlan.SILKY_MODIFIER)) {
+            assertTrue(TraitAdapterPlan.isToolApplicable(target, true, false, true));
+            assertTrue(!TraitAdapterPlan.isToolApplicable(target, true, true, false));
+        }
+        assertTrue(TraitAdapterPlan.isToolApplicable(TraitAdapterPlan.ADAMANT_MODIFIER, true, false, true));
+        assertTrue(TraitAdapterPlan.isToolApplicable(TraitAdapterPlan.AQUATIC_MODIFIER, true, false, true));
+        assertTrue(!TraitAdapterPlan.isToolApplicable(TraitAdapterPlan.ADAMANT_MODIFIER, false, false, true));
+        assertTrue(TraitAdapterPlan.isToolApplicable(TraitAdapterPlan.ANCIENT_MODIFIER, true, false, false));
+        assertTrue(TraitAdapterPlan.isToolApplicable(TraitAdapterPlan.ANCIENT_MODIFIER, false, false, true));
+        assertTrue(!TraitAdapterPlan.isToolApplicable(TraitAdapterPlan.ANCIENT_MODIFIER, false, false, false));
+        assertTrue(TraitAdapterPlan.isToolApplicable(TraitAdapterPlan.PIXIE_MODIFIER, false, false, false));
+    }
+
+    @Test
+    void silkyCannotOverrideNativeLuckOrDuplicateSilkAndFieryCapsAcrossParts() {
+        var decisions = List.of(adapter("silky", 4), adapter("silky", 2),
+                adapter("fiery", 4), adapter("fiery", 1));
+        assertEquals(Map.of(TraitAdapterPlan.SILKY_MODIFIER, 1, TraitAdapterPlan.FIERY_MODIFIER, 2),
+                TraitAdapterPlan.applications(decisions, List.of()));
+        assertEquals(Map.of(TraitAdapterPlan.FIERY_MODIFIER, 2),
+                TraitAdapterPlan.applications(decisions, List.of(TraitAdapterPlan.LUCK_MODIFIER)));
+        assertEquals(Map.of(TraitAdapterPlan.FIERY_MODIFIER, 2),
+                TraitAdapterPlan.applications(decisions, List.of(TraitAdapterPlan.SILKY_MODIFIER)));
+    }
+
     private static TraitAdapterPlan.Decision adapter(String name, int level) {
         return TraitAdapterPlan.create(List.of(id("silentgear:" + name)), level).get(0);
     }
