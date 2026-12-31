@@ -43,6 +43,31 @@ final class TraitAdapterPlanTest {
     }
 
     @Test
+    void venomUsesBoundedCompositionLevelAndRequiresRegisteredModifier() {
+        for (int level = 1; level <= 4; level++) {
+            var decision = TraitAdapterPlan.create(List.of(TraitAdapterPlan.VENOM_TRAIT), level).get(0);
+            assertEquals(TraitAdapterPlan.Status.SUPPORTED, decision.status());
+            assertEquals(TraitAdapterPlan.Kind.PARTIAL_EQUIVALENCE, decision.kind());
+            assertEquals(Map.of(TraitAdapterPlan.VENOM_MODIFIER, level),
+                    TraitAdapterPlan.applications(List.of(decision), List.of()));
+        }
+        assertEquals(TraitAdapterPlan.Status.BELOW_THRESHOLD,
+                TraitAdapterPlan.create(List.of(TraitAdapterPlan.VENOM_TRAIT), 0).get(0).status());
+        assertEquals(TraitAdapterPlan.Status.TARGET_UNAVAILABLE,
+                TraitAdapterPlan.create(List.of(TraitAdapterPlan.VENOM_TRAIT), 4, target -> false).get(0).status());
+    }
+
+    @Test
+    void venomDoesNotStackAcrossCompositePartsOrReplaceNativeEntry() {
+        var first = TraitAdapterPlan.create(List.of(TraitAdapterPlan.VENOM_TRAIT), 1).get(0);
+        var second = TraitAdapterPlan.create(List.of(TraitAdapterPlan.VENOM_TRAIT), 3).get(0);
+        assertEquals(Map.of(TraitAdapterPlan.VENOM_MODIFIER, 3),
+                TraitAdapterPlan.applications(List.of(first, second), List.of()));
+        assertTrue(TraitAdapterPlan.applications(List.of(first, second),
+                List.of(TraitAdapterPlan.VENOM_MODIFIER)).isEmpty());
+    }
+
+    @Test
     void knownBehaviorWithoutAdapterIsExplicitlyUnsupported() {
         TraitAdapterPlan.Decision decision = TraitAdapterPlan.create(
                 List.of(TraitAdapterPlan.WITHER_SKULL_TRAIT), 3).get(0);

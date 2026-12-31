@@ -17,6 +17,8 @@ public final class TraitAdapterPlan {
     public static final ResourceLocation PIXIE_MODIFIER = id("silenttinkers", "pixie");
     public static final ResourceLocation MAGNETIC_TRAIT = id("silentgear", "magnetic");
     public static final ResourceLocation MAGNETIC_MODIFIER = id("tconstruct", "magnetic");
+    public static final ResourceLocation VENOM_TRAIT = id("silentgear", "venom");
+    public static final ResourceLocation VENOM_MODIFIER = id("silenttinkers", "venom");
     public static final ResourceLocation WITHER_SKULL_TRAIT = id("silentcompat", "wither_skull");
 
     private static final Map<ResourceLocation, Definition> DEFINITIONS = definitions();
@@ -83,6 +85,8 @@ public final class TraitAdapterPlan {
                 "native Tinkers item attraction; differs from Silent Gear passive activation, range, sneaking and pickup protection"));
         result.put(PIXIE_TRAIT, new Definition(Kind.BEHAVIORAL, Optional.of(PIXIE_MODIFIER),
                 "delegates to Botania's pixie-spawn attribute and damage handler"));
+        result.put(VENOM_TRAIT, new Definition(Kind.PARTIAL_EQUIVALENCE, Optional.of(VENOM_MODIFIER),
+                "default Silent Gear Poison I duration; successful player melee hits only, no live datapack effect overrides"));
         result.put(WITHER_SKULL_TRAIT, new Definition(Kind.BEHAVIORAL, Optional.empty(),
                 "original SilentCompat trigger, scaling and projectile behavior not independently verified; no safe adapter"));
         return Map.copyOf(result);

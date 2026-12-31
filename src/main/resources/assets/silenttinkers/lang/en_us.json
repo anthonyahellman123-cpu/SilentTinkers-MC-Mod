@@ -4,6 +4,8 @@
   "material.silenttinkers.composite_alloy": "Composite Alloy",
   "modifier.silenttinkers.composite_alloy": "Composite Alloy",
   "modifier.silenttinkers.pixie": "Pixilate",
+  "modifier.silenttinkers.venom": "Venom",
+  "modifier.silenttinkers.venom.description": "Successful melee hits inflict Poison I for four seconds per level.",
   "tooltip.silenttinkers.fingerprint": "Composition ID: %s",
   "tooltip.silenttinkers.starcharged": "Starcharged %s",
   "tooltip.silenttinkers.evaluated_stats": "Silent Gear evaluated stats",

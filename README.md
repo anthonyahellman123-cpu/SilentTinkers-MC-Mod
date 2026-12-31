@@ -211,7 +211,9 @@ pipe implementation.
 
 ## Automated build
 
-Every push runs `./gradlew build` on Java 17 in GitHub Actions and uploads the
-reobfuscated jar as a workflow artifact. A green build proves compilation,
+Pushes to `main`, `unified-material-registry`, and `completion/**`, pull requests,
+and manual dispatches run `./gradlew build` on Java 17 in GitHub Actions and upload
+the reobfuscated jar as a workflow artifact (retained up to 90 days, subject to
+repository policy). The source and build workflow are committed permanently. A green build proves compilation,
 resource processing, tests, and Forge reobfuscation; Minecraft behavior still
 requires in-game validation for new runtime paths.
