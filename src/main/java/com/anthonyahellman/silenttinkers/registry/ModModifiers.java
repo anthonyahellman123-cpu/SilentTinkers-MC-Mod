@@ -13,6 +13,9 @@ import com.anthonyahellman.silenttinkers.modifier.AncientModifier;
 import com.anthonyahellman.silenttinkers.modifier.FieryModifier;
 import com.anthonyahellman.silenttinkers.modifier.BonusDropsTraitModifier;
 import com.anthonyahellman.silenttinkers.modifier.HeldAttributeTraitModifier;
+import com.anthonyahellman.silenttinkers.modifier.SelectedEffectTraitModifier;
+import com.anthonyahellman.silenttinkers.modifier.ConfettiModifier;
+import com.anthonyahellman.silenttinkers.modifier.JabberwockyModifier;
 import slimeknights.tconstruct.library.modifiers.util.ModifierDeferredRegister;
 import slimeknights.tconstruct.library.modifiers.util.StaticModifier;
 
@@ -74,6 +77,17 @@ public final class ModModifiers {
             MODIFIERS.register("reach", () -> new HeldAttributeTraitModifier(HeldAttributeTraitModifier.Profile.REACH));
     public static final StaticModifier<HeldAttributeTraitModifier> SWIFT_SWIM =
             MODIFIERS.register("swift_swim", () -> new HeldAttributeTraitModifier(HeldAttributeTraitModifier.Profile.SWIFT_SWIM));
+
+    public static final StaticModifier<SelectedEffectTraitModifier> CURE_POISON =
+            MODIFIERS.register("cure_poison", () -> new SelectedEffectTraitModifier(SelectedEffectTraitModifier.Profile.CURE_POISON));
+    public static final StaticModifier<SelectedEffectTraitModifier> CURE_WITHER =
+            MODIFIERS.register("cure_wither", () -> new SelectedEffectTraitModifier(SelectedEffectTraitModifier.Profile.CURE_WITHER));
+    public static final StaticModifier<SelectedEffectTraitModifier> MIGHTY =
+            MODIFIERS.register("mighty", () -> new SelectedEffectTraitModifier(SelectedEffectTraitModifier.Profile.MIGHTY));
+    public static final StaticModifier<ConfettiModifier> CONFETTI =
+            MODIFIERS.register("confetti", ConfettiModifier::new);
+    public static final StaticModifier<JabberwockyModifier> JABBERWOCKY =
+            MODIFIERS.register("jabberwocky", JabberwockyModifier::new);
 
     private ModModifiers() {}
 }

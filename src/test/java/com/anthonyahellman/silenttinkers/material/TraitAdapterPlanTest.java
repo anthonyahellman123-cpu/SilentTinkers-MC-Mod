@@ -330,6 +330,35 @@ final class TraitAdapterPlanTest {
                 TraitAdapterPlan.applications(List.of(adapter("lucky", 4)), List.of(TraitAdapterPlan.LUCK_MODIFIER)));
     }
 
+    @Test
+    void selectedEffectsAndSpecialInteractionsHonorContributionCapsAndNativeExclusions() {
+        for (String name : List.of("cure_poison", "cure_wither", "mighty", "confetti", "jabberwocky")) {
+            var target = id("silenttinkers:" + name);
+            assertEquals(TraitAdapterPlan.Status.BELOW_THRESHOLD, adapter(name, 0).status());
+            assertEquals(TraitAdapterPlan.Status.TARGET_UNAVAILABLE,
+                    TraitAdapterPlan.create(List.of(id("silentgear:" + name)), 4, ignored -> false).get(0).status());
+            for (int level = 1; level <= 4; level++) {
+                var decision = adapter(name, level);
+                assertEquals(TraitAdapterPlan.Status.SUPPORTED, decision.status());
+                int cap = name.startsWith("cure_") || name.equals("jabberwocky") ? 1 : 4;
+                assertEquals(Map.of(target, Math.min(level, cap)),
+                        TraitAdapterPlan.applications(List.of(decision, adapter(name, 1)), List.of()));
+                assertTrue(TraitAdapterPlan.applications(List.of(decision), List.of(target)).isEmpty());
+            }
+        }
+        assertTrue(TraitAdapterPlan.isToolApplicable(TraitAdapterPlan.CONFETTI_MODIFIER, true, true, false));
+        assertTrue(!TraitAdapterPlan.isToolApplicable(TraitAdapterPlan.CONFETTI_MODIFIER, true, false, true));
+        assertTrue(TraitAdapterPlan.isToolApplicable(TraitAdapterPlan.JABBERWOCKY_MODIFIER, true, false, true));
+        assertTrue(!TraitAdapterPlan.isToolApplicable(TraitAdapterPlan.JABBERWOCKY_MODIFIER, true, true, false));
+        assertTrue(TraitAdapterPlan.isToolApplicable(TraitAdapterPlan.MIGHTY_MODIFIER, true, true, false));
+        assertTrue(TraitAdapterPlan.isToolApplicable(TraitAdapterPlan.MIGHTY_MODIFIER, false, false, true));
+        assertTrue(!TraitAdapterPlan.isToolApplicable(TraitAdapterPlan.MIGHTY_MODIFIER, false, false, false));
+        for (var cure : List.of(TraitAdapterPlan.CURE_POISON_MODIFIER, TraitAdapterPlan.CURE_WITHER_MODIFIER)) {
+            assertTrue(TraitAdapterPlan.isToolApplicable(cure, true, true, false));
+            assertTrue(TraitAdapterPlan.isToolApplicable(cure, false, false, true));
+        }
+    }
+
     private static TraitAdapterPlan.Decision adapter(String name, int level) {
         return TraitAdapterPlan.create(List.of(id("silentgear:" + name)), level).get(0);
     }

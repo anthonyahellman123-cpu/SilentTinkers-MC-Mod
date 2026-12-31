@@ -57,5 +57,15 @@
   "modifier.silenttinkers.reach": "Reach",
   "modifier.silenttinkers.reach.description": "Adds 0.5 block reach per level while held.",
   "modifier.silenttinkers.swift_swim": "Swift Swim",
-  "modifier.silenttinkers.swift_swim.description": "Adds 0.2 swim speed per level while held."
+  "modifier.silenttinkers.swift_swim.description": "Adds 0.2 swim speed per level while held.",
+  "modifier.silenttinkers.cure_poison": "Cure Poison",
+  "modifier.silenttinkers.cure_poison.description": "Removes Poison while the tool is selected.",
+  "modifier.silenttinkers.cure_wither": "Cure Wither",
+  "modifier.silenttinkers.cure_wither.description": "Removes Wither while the tool is selected.",
+  "modifier.silenttinkers.mighty": "Mighty",
+  "modifier.silenttinkers.mighty.description": "Grants Haste and, at higher levels, Strength while the tool is selected.",
+  "modifier.silenttinkers.confetti": "Confetti",
+  "modifier.silenttinkers.confetti.description": "Launches three fireworks on a player kill while held in either hand.",
+  "modifier.silenttinkers.jabberwocky": "Jabberwocky",
+  "modifier.silenttinkers.jabberwocky.description": "May surprise you when mining diamond ore without Silk Touch."
 }

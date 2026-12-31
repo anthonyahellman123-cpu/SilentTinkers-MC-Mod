@@ -15,18 +15,18 @@ Pixie: behavioral bridge to registered Botania attribute confirmed; Botania hand
 Wither Skull: unsupported; SilentCompat source not located. Do not assume swing trigger or costs without evidence.
 
 ## Silent Gear core inventory (provider constants, exact resource IDs still to verify)
-Enabled adapters: Magnetic, Venom, Indestructible, the five wear traits, Renew/Stellar repair, Holy, Chilled, Adamant, Aquatic, Greedy, Lustrous, Ancient, Fiery, Silky, Gold Digger, Imperial, Lucky, Cursed, Reach and Swift Swim. Pixie is an additional addon adapter. Other core traits remain investigation-only.
+Enabled adapters: Magnetic, Venom, Indestructible, the five wear traits, Renew/Stellar repair, Holy, Chilled, Adamant, Aquatic, Greedy, Lustrous, Ancient, Fiery, Silky, Gold Digger, Imperial, Lucky, Cursed, Reach, Swift Swim, Cure Poison, Cure Wither, Mighty, Confetti and Jabberwocky. Pixie is an additional addon adapter. Other core traits remain investigation-only.
 - Simple: ancient, bounce, brilliant, confetti, fireproof, flammable, indestructible, jabberwocky, lustrous, magmatic, multi_break, red_card, snow_walker, spoon, turtle, void_ward, widen. Gear conditions vary; multi_break explicitly unimplemented upstream.
 - Synergy: crude, rustic, synergistic; depends on SG synergy calculation.
 - Durability: bending, brittle, flexible, malleable, sturdy; stock effect values implemented with deterministic cancellation (below).
 - Self repair: renew and stellar repair implemented; stellar armor effects excluded.
 - Attributes: cursed, lucky, reach and swift_swim implemented for held tools; bastion, heavy, light and moonwalker remain armor/curio-only and deferred.
 - Enchantments: fiery, silky; gear type and level restrictions.
-- Wielder effects: adamant, aquatic, flame_ward, kitty_vision, mighty, stellar; armor piece count/full-set or gear-specific effects.
+- Wielder effects: Mighty selected-tool behavior implemented; adamant, aquatic, flame_ward, kitty_vision and stellar armor/curio effects still require role and set rules.
 - Target effects: venom; default Poison I duration verified and partial melee adapter implemented (see below).
 - Stat modifiers: accelerate, bulky, chipping, crushing, eroded, hard, jagged, organic, sharp, soft; avoid double-counting translated stats.
 - Block placement/filling: crackler, floatstoner, ignite, racker, refractive, terminus, vulcan, road_maker; interaction costs and cooldowns need verification.
-- Other: gold_digger, imperial, chilled, holy and greedy implemented with constraints; cure_poison and cure_wither need effect-hook review.
+- Other: gold_digger, imperial, chilled, holy and greedy implemented with constraints; cure_poison and cure_wither now use selected-tool effect hooks.
 
 SilentCompat, Tinkers Advanced and Ice & Fire complete inventories outstanding. Native Tinkers traits are not SG adapters.
 
@@ -230,3 +230,66 @@ For attributes compare main/offhand, both hands together, swapping tools,
 broken recovery, Lucky/Cursed equal and unequal compositions, and verify
 Reach changes only block interaction distance. Confirm attribute removal
 on unequip and no UUID collisions with native modifiers.
+
+
+## Selected effects and special interactions
+
+Evidence (pinned development snapshots, not independently confirmed exact release tags):
+- [Default trait JSON directory](https://github.com/SilentChaos512/Silent-Gear/tree/89a602a2866ff2746b6e44cdd1d3b79186d85d89/src/generated/resources/data/silentgear/silentgear_traits)
+- [CancelEffectsTrait](https://github.com/SilentChaos512/Silent-Gear/blob/89a602a2866ff2746b6e44cdd1d3b79186d85d89/src/main/java/net/silentchaos512/gear/gear/trait/CancelEffectsTrait.java),
+  [WielderEffectTrait](https://github.com/SilentChaos512/Silent-Gear/blob/89a602a2866ff2746b6e44cdd1d3b79186d85d89/src/main/java/net/silentchaos512/gear/gear/trait/WielderEffectTrait.java)
+- [GearHelper](https://github.com/SilentChaos512/Silent-Gear/blob/89a602a2866ff2746b6e44cdd1d3b79186d85d89/src/main/java/net/silentchaos512/gear/util/GearHelper.java),
+  [GearDiggerItem](https://github.com/SilentChaos512/Silent-Gear/blob/89a602a2866ff2746b6e44cdd1d3b79186d85d89/src/main/java/net/silentchaos512/gear/item/gear/GearDiggerItem.java)
+- [GearEvents](https://github.com/SilentChaos512/Silent-Gear/blob/89a602a2866ff2746b6e44cdd1d3b79186d85d89/src/main/java/net/silentchaos512/gear/event/GearEvents.java)
+- [Tinkers InventoryTickModifierHook](https://github.com/SlimeKnights/TinkersConstruct/blob/40341d960348b9979e2d5b0794b5325b4f18d12b/src/main/java/slimeknights/tconstruct/library/modifiers/hook/interaction/InventoryTickModifierHook.java)
+
+| Trait | Bridge effect | Scope |
+| --- | --- | --- |
+| Cure Poison | Removes Poison each tick, capped at I | selected tool |
+| Cure Wither | Removes Wither each tick, capped at I | selected tool |
+| Mighty | I/II = Haste I; III = Haste I + Strength I; IV = Haste II + Strength I | selected melee/harvest tool |
+| Confetti | Three firework rockets per player-attributed kill, if a qualifying weapon is in either hand | melee weapon |
+| Jabberwocky | One of wolf, cat, rabbit, chicken, cod, salmon or pufferfish on eligible diamond ore break without Silk Touch; capped at I | harvest |
+
+All five are partial equivalences. The SG tool tick forwards the native
+`isSelected` flag; its attribute rules separately recognize both hands.
+Thus the effect tick requires the selected main-hand Tinkers tool (not
+offhand or stored inventory). Server players only; broken tools do not
+apply effects. Cure traits remove just the named effect, not other effects
+or incoming damage. Mighty refreshes ambient, particle-hidden effects every
+10 ticks with stock 1.9-second duration (38 ticks) using vanilla effect
+merging. Effects expire normally after unequipping; higher-level native
+buffs are not forcibly removed. Level V, armor/curio effects and live trait
+datapack overrides are not forwarded.
+
+Confetti uses a single server-side Forge LivingDeathEvent handler with the
+same either-hand weapon check, regardless of whether the weapon itself
+was the direct source of the player-attributed kill. Two qualifying hands
+do not create two celebrations. Stock level has no effect on rocket count.
+Rockets are real vanilla fireworks and may cause incidental damage, as in
+the source. The bridge uses vanilla int-array color NBT and rolls its color
+count once (rather than the source's changing loop bound). Its random visual
+distribution therefore differs from the pinned code.
+
+Jabberwocky checks the live Forge diamond-ore tag, stock seven-entity pool
+and Silk Touch exclusion. It recognizes the native Silky modifier and the
+item's Forge enchantment query so virtual Silk Touch is included. It adds
+one entity without replacing block loot, on the block break event at
+LOWEST priority. The bridge additionally excludes creative, broken and
+ineffective tools; it does not claim identical behavior for every addon AOE
+or automation path or reproduce Silent Gear's exact safe-spawn helper.
+
+Magmatic remains deferred: the upstream loot modifier transforms smeltable
+drops but its trait description says Fortune is excluded, and Tinkers'
+native Autosmelt has an extra-drop-chance mechanic. A direct mapping would
+change loot balance. Fireproof cannot simply map to Netherite because its
+native modifier changes stats and tier along with item-entity survival.
+Armor-only effects, permanent destruction and fuel semantics are not
+assumed safe for the composite-head bridge.
+
+Manual acceptance: selected vs offhand vs stored tools, client/server
+behavior, Poison/Wither removal without healing or other effect removal,
+Mighty at each bridge level with existing higher-strength potions and
+unequip expiration, broken tools, single/both-hand Confetti and projectile
+kills, diamond vs other ore tags, Silk Touch before/after composite
+assembly, native Silk Touch, creative mode and canceled block breaks.

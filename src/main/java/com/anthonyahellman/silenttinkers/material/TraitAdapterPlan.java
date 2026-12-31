@@ -41,6 +41,11 @@ public final class TraitAdapterPlan {
     public static final ResourceLocation CURSED_MODIFIER = id("silenttinkers", "cursed");
     public static final ResourceLocation REACH_MODIFIER = id("silenttinkers", "reach");
     public static final ResourceLocation SWIFT_SWIM_MODIFIER = id("silenttinkers", "swift_swim");
+    public static final ResourceLocation CURE_POISON_MODIFIER = id("silenttinkers", "cure_poison");
+    public static final ResourceLocation CURE_WITHER_MODIFIER = id("silenttinkers", "cure_wither");
+    public static final ResourceLocation MIGHTY_MODIFIER = id("silenttinkers", "mighty");
+    public static final ResourceLocation CONFETTI_MODIFIER = id("silenttinkers", "confetti");
+    public static final ResourceLocation JABBERWOCKY_MODIFIER = id("silenttinkers", "jabberwocky");
     public static final ResourceLocation SILKY_MODIFIER = id("tconstruct", "silky");
     public static final ResourceLocation LUCK_MODIFIER = id("tconstruct", "luck");
     public static final ResourceLocation WITHER_SKULL_TRAIT = id("silentcompat", "wither_skull");
@@ -115,7 +120,9 @@ public final class TraitAdapterPlan {
     }
 
     private static int applicationCap(ResourceLocation target) {
-        if (target.equals(INDESTRUCTIBLE_MODIFIER) || target.equals(SILKY_MODIFIER)) return 1;
+        if (target.equals(INDESTRUCTIBLE_MODIFIER) || target.equals(SILKY_MODIFIER)
+                || target.equals(CURE_POISON_MODIFIER) || target.equals(CURE_WITHER_MODIFIER)
+                || target.equals(JABBERWOCKY_MODIFIER)) return 1;
         if (target.equals(FIERY_MODIFIER)) return 2;
         return 4;
     }
@@ -124,12 +131,12 @@ public final class TraitAdapterPlan {
     public static boolean isToolApplicable(ResourceLocation target, boolean melee, boolean meleeWeapon,
                                            boolean harvest) {
         if (target.equals(HOLY_MODIFIER) || target.equals(CHILLED_MODIFIER)
-                || target.equals(FIERY_MODIFIER)) return meleeWeapon;
+                || target.equals(FIERY_MODIFIER) || target.equals(CONFETTI_MODIFIER)) return meleeWeapon;
         if (target.equals(ADAMANT_MODIFIER) || target.equals(AQUATIC_MODIFIER)) return melee;
         if (target.equals(GREEDY_MODIFIER) || target.equals(LUSTROUS_MODIFIER)
                 || target.equals(SILKY_MODIFIER) || target.equals(GOLD_DIGGER_MODIFIER)
-                || target.equals(IMPERIAL_MODIFIER)) return harvest;
-        if (target.equals(ANCIENT_MODIFIER)) return melee || harvest;
+                || target.equals(IMPERIAL_MODIFIER) || target.equals(JABBERWOCKY_MODIFIER)) return harvest;
+        if (target.equals(ANCIENT_MODIFIER) || target.equals(MIGHTY_MODIFIER)) return melee || harvest;
         return true;
     }
 
@@ -175,6 +182,11 @@ public final class TraitAdapterPlan {
         addDefaultAdapter(result, CURSED_MODIFIER, "held equipment: -0.5 generic luck per level; cancels Lucky");
         addDefaultAdapter(result, REACH_MODIFIER, "held equipment: +0.5 block reach per level; no entity reach");
         addDefaultAdapter(result, SWIFT_SWIM_MODIFIER, "held equipment: +0.2 swim speed per level");
+        addDefaultAdapter(result, CURE_POISON_MODIFIER, "selected tool: removes Poison from player each server tick, capped at I");
+        addDefaultAdapter(result, CURE_WITHER_MODIFIER, "selected tool: removes Wither from player each server tick, capped at I");
+        addDefaultAdapter(result, MIGHTY_MODIFIER, "selected melee/harvest tool: refreshes stock Haste and Strength for 38 ticks every 10 ticks");
+        addDefaultAdapter(result, CONFETTI_MODIFIER, "melee weapon in either hand: three fireworks on player kill, once per death");
+        addDefaultAdapter(result, JABBERWOCKY_MODIFIER, "harvest tool: random stock animal on diamond ore break without Silk Touch, capped at I");
         result.put(id("silentgear", "silky"), new Definition(Kind.PARTIAL_EQUIVALENCE,
                 Optional.of(SILKY_MODIFIER), "native Tinkers Silk Touch I on harvest tools; suppress if native Luck is present"));
         result.put(WITHER_SKULL_TRAIT, new Definition(Kind.BEHAVIORAL, Optional.empty(),

@@ -168,7 +168,8 @@ The current adapters cover Magnetic (partial), Pixilate, Venom, Bending, Brittle
 Flexible, Malleable, Sturdy, Renew, Stellar (self-repair only), Indestructible,
 Holy, Chilled, Adamant and Aquatic (melee only), Greedy, Lustrous, Ancient,
 Fiery (melee only), Silky (native Tinkers Silk Touch), Gold Digger, Imperial,
-Lucky, Cursed, Reach, and Swift Swim.
+Lucky, Cursed, Reach, Swift Swim, Cure Poison, Cure Wither, Mighty,
+Confetti, and Jabberwocky.
 Adapters are composition-gated, deduplicated across composite parts, and respect
 native Tinkers modifier entries. Conflicting wear and luck adapters cancel by level.
 The `TRAIT_ADAPTER_APPLICATIONS` log shows the final post-cancellation levels.
