@@ -7,6 +7,8 @@ import com.anthonyahellman.silenttinkers.recipe.IdOnlyRecipeSerializer;
 import com.anthonyahellman.silenttinkers.recipe.SilentAlloyMeltingRecipe;
 import com.anthonyahellman.silenttinkers.recipe.SilentMaterialMeltingRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
+import com.anthonyahellman.silenttinkers.odm.recipe.OdmCraftingRecipe;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
@@ -27,6 +29,16 @@ public final class ModRecipes {
     public static final RegistryObject<RecipeSerializer<CompositePickHeadCastingRecipe>> COMPOSITE_PICK_HEAD_CASTING =
             SERIALIZERS.register("composite_pick_head_casting",
                     () -> new IdOnlyRecipeSerializer<>(CompositePickHeadCastingRecipe::new));
+
+    public static final RegistryObject<RecipeSerializer<OdmCraftingRecipe>> ODM_BIND =
+            SERIALIZERS.register("odm_bind", () -> new SimpleCraftingRecipeSerializer<>(
+                    (id, category) -> new OdmCraftingRecipe(id, category, OdmCraftingRecipe.Operation.BIND)));
+    public static final RegistryObject<RecipeSerializer<OdmCraftingRecipe>> ODM_ASSEMBLE =
+            SERIALIZERS.register("odm_assemble", () -> new SimpleCraftingRecipeSerializer<>(
+                    (id, category) -> new OdmCraftingRecipe(id, category, OdmCraftingRecipe.Operation.ASSEMBLE)));
+    public static final RegistryObject<RecipeSerializer<OdmCraftingRecipe>> ODM_REFILL =
+            SERIALIZERS.register("odm_refill", () -> new SimpleCraftingRecipeSerializer<>(
+                    (id, category) -> new OdmCraftingRecipe(id, category, OdmCraftingRecipe.Operation.REFILL)));
 
     private ModRecipes() {}
 }

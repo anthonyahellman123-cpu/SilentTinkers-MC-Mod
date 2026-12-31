@@ -83,5 +83,22 @@
   "modifier.silenttinkers.vulcan": "Vulcan",
   "modifier.silenttinkers.vulcan.description": "Creates obsidian for 20 base durability with a five-second cooldown.",
   "modifier.silenttinkers.road_maker": "Road Maker",
-  "modifier.silenttinkers.road_maker.description": "Converts grass to paths in a 3x3 area for half a durability per block, rounded. Sneak to bypass."
+  "modifier.silenttinkers.road_maker.description": "Converts grass to paths in a 3x3 area for half a durability per block, rounded. Sneak to bypass.",
+  "item.silenttinkers.odm_harness": "ODM Harness",
+  "key.categories.odmgear": "ODM Gear",
+  "key.odmgear.left_grapple": "Toggle Left Grapple",
+  "key.odmgear.right_grapple": "Toggle Right Grapple",
+  "key.odmgear.gas_boost": "Gas Boost",
+  "key.odmgear.auto_detach": "Toggle Auto-Detach",
+  "key.odmgear.auto_aim": "Toggle Auto-Aim",
+  "key.odmgear.down": "ODM Downward Acceleration",
+  "key.odmgear.hook_mode": "Cycle Hook Input Mode",
+  "item.silenttinkers.odm_frame": "ODM Harness Frame",
+  "item.silenttinkers.odm_canister": "ODM Steam Canister",
+  "item.silenttinkers.odm_anchor": "ODM Anchor",
+  "item.silenttinkers.odm_cable": "ODM Cable",
+  "item.silenttinkers.odm_launcher": "ODM Grapple Launcher",
+  "tooltip.silenttinkers.odm_blank": "Unfinished — craft with one compatible material.",
+  "modifier.silenttinkers.magmatic": "Magmatic",
+  "modifier.silenttinkers.magmatic.description": "Smelts furnace-compatible block drops without Fortune, Silk Touch, or competing loot modifiers."
 }

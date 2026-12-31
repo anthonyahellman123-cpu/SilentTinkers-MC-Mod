@@ -15,7 +15,7 @@ Pixie: behavioral bridge to registered Botania attribute confirmed; Botania hand
 Wither Skull: unsupported; SilentCompat source not located. Do not assume swing trigger or costs without evidence.
 
 ## Silent Gear core inventory (provider constants, exact resource IDs still to verify)
-Enabled adapters: Magnetic, Venom, Indestructible, the five wear traits, Renew/Stellar repair, Holy, Chilled, Adamant, Aquatic, Greedy, Lustrous, Ancient, Fiery, Silky, Gold Digger, Imperial, Lucky, Cursed, Reach, Swift Swim, Cure Poison, Cure Wither, Mighty, Confetti, Jabberwocky, Crackler, Floatstoner, Ignite, Racker, Refractive, Terminus, Vulcan and Road Maker. Pixie is an additional addon adapter. Other core traits remain investigation-only.
+Enabled adapters: Magnetic, Venom, Indestructible, the five wear traits, Renew/Stellar repair, Holy, Chilled, Adamant, Aquatic, Greedy, Lustrous, Ancient, Fiery, Silky, Gold Digger, Imperial, Lucky, Cursed, Reach, Swift Swim, Cure Poison, Cure Wither, Mighty, Confetti, Jabberwocky, Crackler, Floatstoner, Ignite, Racker, Refractive, Terminus, Vulcan, Road Maker and Magmatic. Pixie is an additional addon adapter. Other core traits remain investigation-only.
 - Simple: ancient, bounce, brilliant, confetti, fireproof, flammable, indestructible, jabberwocky, lustrous, magmatic, multi_break, red_card, snow_walker, spoon, turtle, void_ward, widen. Gear conditions vary; multi_break explicitly unimplemented upstream.
 - Synergy: crude, rustic, synergistic; depends on SG synergy calculation.
 - Durability: bending, brittle, flexible, malleable, sturdy; stock effect values implemented with deterministic cancellation (below).
@@ -279,10 +279,7 @@ LOWEST priority. The bridge additionally excludes creative, broken and
 ineffective tools; it does not claim identical behavior for every addon AOE
 or automation path or reproduce Silent Gear's exact safe-spawn helper.
 
-Magmatic remains deferred: the upstream loot modifier transforms smeltable
-drops but its trait description says Fortune is excluded, and Tinkers'
-native Autosmelt has an extra-drop-chance mechanic. A direct mapping would
-change loot balance. Fireproof cannot simply map to Netherite because its
+Magmatic now has a conservative dedicated harvest-loot bridge (see below); native Autosmelt is not substituted. Fireproof cannot simply map to Netherite because its
 native modifier changes stats and tier along with item-entity survival.
 Armor-only effects, permanent destruction and fuel semantics are not
 assumed safe for the composite-head bridge.
@@ -365,3 +362,10 @@ world. It is outside mod resources and does not change the production material
 catalog. The current provider reads MAIN traits only; a native tip-only trait
 is not automatically forwarded to a composite head. This fixture makes that
 scope explicit and provides inputs for manual tests, but has not been run in game.
+
+
+## Magmatic (partial equivalence)
+
+Pinned SG [trait data](https://github.com/SilentChaos512/Silent-Gear/blob/89a602a2866ff2746b6e44cdd1d3b79186d85d89/src/generated/resources/data/silentgear/silentgear_traits/magmatic.json) and [loot implementation](https://github.com/SilentChaos512/Silent-Gear/blob/89a602a2866ff2746b6e44cdd1d3b79186d85d89/src/main/java/net/silentchaos512/gear/loot/modifier/MagmaticTraitLootModifier.java) define a level-I harvest trait that transforms smeltable drops using furnace recipes. The source documentation excludes Fortune although its isolated loot modifier does not itself check Fortune. Native [Tinkers Autosmelt](https://github.com/SlimeKnights/TinkersConstruct/blob/40341d960348b9979e2d5b0794b5325b4f18d12b/src/generated/resources/data/tconstruct/tinkering/modifiers/autosmelt.json) additionally rolls a 20% extra-drop chance, so it is not a faithful mapping.
+
+The bridge checks harvest role, a matching loot tool, block context and non-broken state. It retains unsmeltable drops, multiplies actual furnace recipe output by input count, splits legal stacks, and refuses pathological output counts. To avoid duplicate or fortune-amplified output it is suppressed by native Luck, Silky, Autosmelt, Gold Digger and Imperial; it also checks effective Forge Fortune and Silk Touch levels in the runtime loot hook. No separate XP or fuel mechanic is invented. This is deliberately conservative: arbitrary third-party loot modification order cannot be guaranteed. Planner and count/eligibility regression cases added; in-game loot order and modded furnace recipes still require manual testing.

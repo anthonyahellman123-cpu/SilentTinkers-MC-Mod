@@ -54,6 +54,8 @@ public final class TraitAdapterPlan {
     public static final ResourceLocation TERMINUS_MODIFIER = id("silenttinkers", "terminus");
     public static final ResourceLocation VULCAN_MODIFIER = id("silenttinkers", "vulcan");
     public static final ResourceLocation ROAD_MAKER_MODIFIER = id("silenttinkers", "road_maker");
+    public static final ResourceLocation MAGMATIC_MODIFIER = id("silenttinkers", "magmatic");
+    public static final ResourceLocation AUTOSMELT_MODIFIER = id("tconstruct", "autosmelt");
     public static final ResourceLocation SILKY_MODIFIER = id("tconstruct", "silky");
     public static final ResourceLocation LUCK_MODIFIER = id("tconstruct", "luck");
     public static final ResourceLocation WITHER_SKULL_TRAIT = id("silentcompat", "wither_skull");
@@ -124,13 +126,19 @@ public final class TraitAdapterPlan {
         cancelOpposites(result, BRITTLE_MODIFIER, MALLEABLE_MODIFIER);
         cancelOpposites(result, BRITTLE_MODIFIER, STURDY_MODIFIER);
         cancelOpposites(result, LUCKY_MODIFIER, CURSED_MODIFIER);
+        // Do not override native loot choices or double-transform already-smelted drops.
+        if (excluded.contains(AUTOSMELT_MODIFIER) || excluded.contains(LUCK_MODIFIER)
+                || excluded.contains(SILKY_MODIFIER) || result.containsKey(SILKY_MODIFIER)
+                || excluded.contains(GOLD_DIGGER_MODIFIER) || excluded.contains(IMPERIAL_MODIFIER)
+                || result.containsKey(GOLD_DIGGER_MODIFIER) || result.containsKey(IMPERIAL_MODIFIER))
+            result.remove(MAGMATIC_MODIFIER);
         return java.util.Collections.unmodifiableMap(result);
     }
 
     private static int applicationCap(ResourceLocation target) {
         if (target.equals(INDESTRUCTIBLE_MODIFIER) || target.equals(SILKY_MODIFIER)
                 || target.equals(CURE_POISON_MODIFIER) || target.equals(CURE_WITHER_MODIFIER)
-                || target.equals(JABBERWOCKY_MODIFIER) || isPlacementAdapter(target)) return 1;
+                || target.equals(JABBERWOCKY_MODIFIER) || target.equals(MAGMATIC_MODIFIER) || isPlacementAdapter(target)) return 1;
         if (target.equals(FIERY_MODIFIER)) return 2;
         return 4;
     }
@@ -143,7 +151,7 @@ public final class TraitAdapterPlan {
         if (target.equals(ADAMANT_MODIFIER) || target.equals(AQUATIC_MODIFIER)) return melee;
         if (target.equals(GREEDY_MODIFIER) || target.equals(LUSTROUS_MODIFIER)
                 || target.equals(SILKY_MODIFIER) || target.equals(GOLD_DIGGER_MODIFIER)
-                || target.equals(IMPERIAL_MODIFIER) || target.equals(JABBERWOCKY_MODIFIER)) return harvest;
+                || target.equals(IMPERIAL_MODIFIER) || target.equals(JABBERWOCKY_MODIFIER) || target.equals(MAGMATIC_MODIFIER)) return harvest;
         if (target.equals(ANCIENT_MODIFIER) || target.equals(MIGHTY_MODIFIER)
                 || isPlacementAdapter(target)) return melee || harvest;
         return true;
@@ -210,6 +218,7 @@ public final class TraitAdapterPlan {
         addDefaultAdapter(result, REFRACTIVE_MODIFIER, "right-click to place Silent Gear phantom light at a base cost of 5 durability");
         addDefaultAdapter(result, TERMINUS_MODIFIER, "right-click to place stone at a base cost of 3 durability");
         addDefaultAdapter(result, VULCAN_MODIFIER, "right-click to place obsidian at a base cost of 20 durability and 100-tick cooldown");
+        addDefaultAdapter(result, MAGMATIC_MODIFIER, "harvest loot: furnace recipes only, no fortune, silk, native autosmelt or bonus-drop adapter overlap");
         addDefaultAdapter(result, ROAD_MAKER_MODIFIER, "non-sneaking right-click converts eligible grass blocks in a 3x3 area to paths; half durability per block rounded");
         result.put(id("silentgear", "silky"), new Definition(Kind.PARTIAL_EQUIVALENCE,
                 Optional.of(SILKY_MODIFIER), "native Tinkers Silk Touch I on harvest tools; suppress if native Luck is present"));

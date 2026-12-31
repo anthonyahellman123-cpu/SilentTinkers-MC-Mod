@@ -107,5 +107,8 @@ public final class ModModifiers {
     public static final StaticModifier<BlockPlacementTraitModifier> ROAD_MAKER =
             MODIFIERS.register("road_maker", () -> new BlockPlacementTraitModifier(BlockPlacementTraitModifier.Profile.ROAD_MAKER));
 
+    public static final StaticModifier<com.anthonyahellman.silenttinkers.modifier.MagmaticModifier> MAGMATIC =
+            MODIFIERS.register("magmatic", com.anthonyahellman.silenttinkers.modifier.MagmaticModifier::new);
+
     private ModModifiers() {}
 }

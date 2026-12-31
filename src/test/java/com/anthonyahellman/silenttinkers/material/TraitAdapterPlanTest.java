@@ -386,4 +386,20 @@ final class TraitAdapterPlanTest {
     private static net.minecraft.resources.ResourceLocation id(String value) {
         return new net.minecraft.resources.ResourceLocation(value);
     }
+
+    @Test
+    void magmaticCapsAndNeverOverridesCompetingLootModifiers() {
+        var target = TraitAdapterPlan.MAGMATIC_MODIFIER;
+        var decisions = List.of(adapter("magmatic", 4));
+        assertEquals(1, TraitAdapterPlan.applications(decisions, List.of()).get(target).intValue());
+        for (var conflict : List.of(TraitAdapterPlan.LUCK_MODIFIER, TraitAdapterPlan.SILKY_MODIFIER,
+                TraitAdapterPlan.AUTOSMELT_MODIFIER, TraitAdapterPlan.GOLD_DIGGER_MODIFIER,
+                TraitAdapterPlan.IMPERIAL_MODIFIER)) {
+            assertFalse(TraitAdapterPlan.applications(decisions, List.of(conflict)).containsKey(target));
+        }
+        assertFalse(TraitAdapterPlan.applications(List.of(adapter("magmatic", 4), adapter("silky", 1)),
+                List.of()).containsKey(target));
+        assertFalse(TraitAdapterPlan.isToolApplicable(target, true, true, false));
+        assertTrue(TraitAdapterPlan.isToolApplicable(target, false, false, true));
+    }
 }

@@ -46,11 +46,24 @@ public final class SilentTinkersMod {
         ModFluids.FLUIDS.register(modBus);
         ModRecipes.SERIALIZERS.register(modBus);
         ModModifiers.MODIFIERS.register(modBus);
+        com.anthonyahellman.silenttinkers.odm.network.ModNetwork.initialize();
+        modBus.addListener(this::addOdmItems);
 
         MinecraftForge.EVENT_BUS.addListener(this::onDatapackSync);
         MinecraftForge.EVENT_BUS.addListener(this::onRegisterCommands);
         MinecraftForge.EVENT_BUS.addListener(this::onServerStopped);
         LOGGER.info("Silent Tinkers compatibility bridge loaded");
+    }
+
+    private void addOdmItems(net.minecraftforge.event.BuildCreativeModeTabContentsEvent event) {
+        if (event.getTabKey() == net.minecraft.world.item.CreativeModeTabs.COMBAT) {
+            event.accept(ModItems.ODM_HARNESS);
+            event.accept(ModItems.ODM_FRAME);
+            event.accept(ModItems.ODM_CANISTER);
+            event.accept(ModItems.ODM_ANCHOR);
+            event.accept(ModItems.ODM_CABLE);
+            event.accept(ModItems.ODM_LAUNCHER);
+        }
     }
 
     private void onDatapackSync(OnDatapackSyncEvent event) {
