@@ -169,7 +169,8 @@ Flexible, Malleable, Sturdy, Renew, Stellar (self-repair only), Indestructible,
 Holy, Chilled, Adamant and Aquatic (melee only), Greedy, Lustrous, Ancient,
 Fiery (melee only), Silky (native Tinkers Silk Touch), Gold Digger, Imperial,
 Lucky, Cursed, Reach, Swift Swim, Cure Poison, Cure Wither, Mighty,
-Confetti, and Jabberwocky.
+Confetti, Jabberwocky, Crackler, Floatstoner, Ignite, Racker, Refractive,
+Terminus, Vulcan, and Road Maker.
 Adapters are composition-gated, deduplicated across composite parts, and respect
 native Tinkers modifier entries. Conflicting wear and luck adapters cancel by level.
 The `TRAIT_ADAPTER_APPLICATIONS` log shows the final post-cancellation levels.
@@ -221,6 +222,27 @@ Do not mix a second composition into a tank already holding composite alloy.
 The intended behavior is for differently tagged fluid stacks to remain
 separate; this still needs an in-game pack test against every supported tank and
 pipe implementation.
+
+## Recommended runtime test profile
+
+Use Minecraft 1.20.1, Forge 47.4.10 and Java 17. For an isolated
+compatibility test install these exact baseline JARs alongside the latest
+Silent Tinkers build:
+
+- Silent Gear 3.6.7
+- Silent Lib 8.0.0
+- Tinkers' Construct 3.11.2.166
+- Mantle 1.11.104
+
+For a second pass testing Botania Elementium/Pixilate and foreign
+materials, add SilentCompat 1.4.0, Botania 1.20.1-455-FORGE and its required
+matching Patchouli and Curios dependencies. The original reference profile
+used Patchouli 1.20.1-85-FORGE and Curios 5.14.1+1.20.1. Additional
+compatibility mods from that profile (Tinkers' Compatibility, Tinkers
+Advanced, Mekanism and others) are not mandatory for the core bridge.
+Use a separate creative test world or backup; remove older Silent Tinkers
+JARs before installing the current one. CI compilation is not a runtime
+acceptance test.
 
 ## Automated build
 

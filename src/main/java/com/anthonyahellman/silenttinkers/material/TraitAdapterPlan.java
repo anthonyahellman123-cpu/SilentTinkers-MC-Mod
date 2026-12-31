@@ -46,6 +46,14 @@ public final class TraitAdapterPlan {
     public static final ResourceLocation MIGHTY_MODIFIER = id("silenttinkers", "mighty");
     public static final ResourceLocation CONFETTI_MODIFIER = id("silenttinkers", "confetti");
     public static final ResourceLocation JABBERWOCKY_MODIFIER = id("silenttinkers", "jabberwocky");
+    public static final ResourceLocation CRACKLER_MODIFIER = id("silenttinkers", "crackler");
+    public static final ResourceLocation FLOATSTONER_MODIFIER = id("silenttinkers", "floatstoner");
+    public static final ResourceLocation IGNITE_MODIFIER = id("silenttinkers", "ignite");
+    public static final ResourceLocation RACKER_MODIFIER = id("silenttinkers", "racker");
+    public static final ResourceLocation REFRACTIVE_MODIFIER = id("silenttinkers", "refractive");
+    public static final ResourceLocation TERMINUS_MODIFIER = id("silenttinkers", "terminus");
+    public static final ResourceLocation VULCAN_MODIFIER = id("silenttinkers", "vulcan");
+    public static final ResourceLocation ROAD_MAKER_MODIFIER = id("silenttinkers", "road_maker");
     public static final ResourceLocation SILKY_MODIFIER = id("tconstruct", "silky");
     public static final ResourceLocation LUCK_MODIFIER = id("tconstruct", "luck");
     public static final ResourceLocation WITHER_SKULL_TRAIT = id("silentcompat", "wither_skull");
@@ -122,7 +130,7 @@ public final class TraitAdapterPlan {
     private static int applicationCap(ResourceLocation target) {
         if (target.equals(INDESTRUCTIBLE_MODIFIER) || target.equals(SILKY_MODIFIER)
                 || target.equals(CURE_POISON_MODIFIER) || target.equals(CURE_WITHER_MODIFIER)
-                || target.equals(JABBERWOCKY_MODIFIER)) return 1;
+                || target.equals(JABBERWOCKY_MODIFIER) || isPlacementAdapter(target)) return 1;
         if (target.equals(FIERY_MODIFIER)) return 2;
         return 4;
     }
@@ -136,8 +144,16 @@ public final class TraitAdapterPlan {
         if (target.equals(GREEDY_MODIFIER) || target.equals(LUSTROUS_MODIFIER)
                 || target.equals(SILKY_MODIFIER) || target.equals(GOLD_DIGGER_MODIFIER)
                 || target.equals(IMPERIAL_MODIFIER) || target.equals(JABBERWOCKY_MODIFIER)) return harvest;
-        if (target.equals(ANCIENT_MODIFIER) || target.equals(MIGHTY_MODIFIER)) return melee || harvest;
+        if (target.equals(ANCIENT_MODIFIER) || target.equals(MIGHTY_MODIFIER)
+                || isPlacementAdapter(target)) return melee || harvest;
         return true;
+    }
+
+    private static boolean isPlacementAdapter(ResourceLocation target) {
+        return target.equals(CRACKLER_MODIFIER) || target.equals(FLOATSTONER_MODIFIER)
+                || target.equals(IGNITE_MODIFIER) || target.equals(RACKER_MODIFIER)
+                || target.equals(REFRACTIVE_MODIFIER) || target.equals(TERMINUS_MODIFIER)
+                || target.equals(VULCAN_MODIFIER) || target.equals(ROAD_MAKER_MODIFIER);
     }
 
     private static void cancelOpposites(Map<ResourceLocation, Integer> levels,
@@ -187,6 +203,14 @@ public final class TraitAdapterPlan {
         addDefaultAdapter(result, MIGHTY_MODIFIER, "selected melee/harvest tool: refreshes stock Haste and Strength for 38 ticks every 10 ticks");
         addDefaultAdapter(result, CONFETTI_MODIFIER, "melee weapon in either hand: three fireworks on player kill, once per death");
         addDefaultAdapter(result, JABBERWOCKY_MODIFIER, "harvest tool: random stock animal on diamond ore break without Silk Touch, capped at I");
+        addDefaultAdapter(result, CRACKLER_MODIFIER, "right-click to place basalt at a base cost of 3 durability");
+        addDefaultAdapter(result, FLOATSTONER_MODIFIER, "right-click to place end stone at a base cost of 3 durability");
+        addDefaultAdapter(result, IGNITE_MODIFIER, "right-click to place fire at a base cost of 1 durability");
+        addDefaultAdapter(result, RACKER_MODIFIER, "right-click to place netherrack at a base cost of 3 durability");
+        addDefaultAdapter(result, REFRACTIVE_MODIFIER, "right-click to place Silent Gear phantom light at a base cost of 5 durability");
+        addDefaultAdapter(result, TERMINUS_MODIFIER, "right-click to place stone at a base cost of 3 durability");
+        addDefaultAdapter(result, VULCAN_MODIFIER, "right-click to place obsidian at a base cost of 20 durability and 100-tick cooldown");
+        addDefaultAdapter(result, ROAD_MAKER_MODIFIER, "non-sneaking right-click converts eligible grass blocks in a 3x3 area to paths; half durability per block rounded");
         result.put(id("silentgear", "silky"), new Definition(Kind.PARTIAL_EQUIVALENCE,
                 Optional.of(SILKY_MODIFIER), "native Tinkers Silk Touch I on harvest tools; suppress if native Luck is present"));
         result.put(WITHER_SKULL_TRAIT, new Definition(Kind.BEHAVIORAL, Optional.empty(),

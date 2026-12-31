@@ -16,6 +16,7 @@ import com.anthonyahellman.silenttinkers.modifier.HeldAttributeTraitModifier;
 import com.anthonyahellman.silenttinkers.modifier.SelectedEffectTraitModifier;
 import com.anthonyahellman.silenttinkers.modifier.ConfettiModifier;
 import com.anthonyahellman.silenttinkers.modifier.JabberwockyModifier;
+import com.anthonyahellman.silenttinkers.modifier.BlockPlacementTraitModifier;
 import slimeknights.tconstruct.library.modifiers.util.ModifierDeferredRegister;
 import slimeknights.tconstruct.library.modifiers.util.StaticModifier;
 
@@ -88,6 +89,23 @@ public final class ModModifiers {
             MODIFIERS.register("confetti", ConfettiModifier::new);
     public static final StaticModifier<JabberwockyModifier> JABBERWOCKY =
             MODIFIERS.register("jabberwocky", JabberwockyModifier::new);
+
+    public static final StaticModifier<BlockPlacementTraitModifier> CRACKLER =
+            MODIFIERS.register("crackler", () -> new BlockPlacementTraitModifier(BlockPlacementTraitModifier.Profile.CRACKLER));
+    public static final StaticModifier<BlockPlacementTraitModifier> FLOATSTONER =
+            MODIFIERS.register("floatstoner", () -> new BlockPlacementTraitModifier(BlockPlacementTraitModifier.Profile.FLOATSTONER));
+    public static final StaticModifier<BlockPlacementTraitModifier> IGNITE =
+            MODIFIERS.register("ignite", () -> new BlockPlacementTraitModifier(BlockPlacementTraitModifier.Profile.IGNITE));
+    public static final StaticModifier<BlockPlacementTraitModifier> RACKER =
+            MODIFIERS.register("racker", () -> new BlockPlacementTraitModifier(BlockPlacementTraitModifier.Profile.RACKER));
+    public static final StaticModifier<BlockPlacementTraitModifier> REFRACTIVE =
+            MODIFIERS.register("refractive", () -> new BlockPlacementTraitModifier(BlockPlacementTraitModifier.Profile.REFRACTIVE));
+    public static final StaticModifier<BlockPlacementTraitModifier> TERMINUS =
+            MODIFIERS.register("terminus", () -> new BlockPlacementTraitModifier(BlockPlacementTraitModifier.Profile.TERMINUS));
+    public static final StaticModifier<BlockPlacementTraitModifier> VULCAN =
+            MODIFIERS.register("vulcan", () -> new BlockPlacementTraitModifier(BlockPlacementTraitModifier.Profile.VULCAN));
+    public static final StaticModifier<BlockPlacementTraitModifier> ROAD_MAKER =
+            MODIFIERS.register("road_maker", () -> new BlockPlacementTraitModifier(BlockPlacementTraitModifier.Profile.ROAD_MAKER));
 
     private ModModifiers() {}
 }

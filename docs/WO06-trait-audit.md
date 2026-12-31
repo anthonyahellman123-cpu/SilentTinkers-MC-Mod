@@ -15,7 +15,7 @@ Pixie: behavioral bridge to registered Botania attribute confirmed; Botania hand
 Wither Skull: unsupported; SilentCompat source not located. Do not assume swing trigger or costs without evidence.
 
 ## Silent Gear core inventory (provider constants, exact resource IDs still to verify)
-Enabled adapters: Magnetic, Venom, Indestructible, the five wear traits, Renew/Stellar repair, Holy, Chilled, Adamant, Aquatic, Greedy, Lustrous, Ancient, Fiery, Silky, Gold Digger, Imperial, Lucky, Cursed, Reach, Swift Swim, Cure Poison, Cure Wither, Mighty, Confetti and Jabberwocky. Pixie is an additional addon adapter. Other core traits remain investigation-only.
+Enabled adapters: Magnetic, Venom, Indestructible, the five wear traits, Renew/Stellar repair, Holy, Chilled, Adamant, Aquatic, Greedy, Lustrous, Ancient, Fiery, Silky, Gold Digger, Imperial, Lucky, Cursed, Reach, Swift Swim, Cure Poison, Cure Wither, Mighty, Confetti, Jabberwocky, Crackler, Floatstoner, Ignite, Racker, Refractive, Terminus, Vulcan and Road Maker. Pixie is an additional addon adapter. Other core traits remain investigation-only.
 - Simple: ancient, bounce, brilliant, confetti, fireproof, flammable, indestructible, jabberwocky, lustrous, magmatic, multi_break, red_card, snow_walker, spoon, turtle, void_ward, widen. Gear conditions vary; multi_break explicitly unimplemented upstream.
 - Synergy: crude, rustic, synergistic; depends on SG synergy calculation.
 - Durability: bending, brittle, flexible, malleable, sturdy; stock effect values implemented with deterministic cancellation (below).
@@ -25,7 +25,7 @@ Enabled adapters: Magnetic, Venom, Indestructible, the five wear traits, Renew/S
 - Wielder effects: Mighty selected-tool behavior implemented; adamant, aquatic, flame_ward, kitty_vision and stellar armor/curio effects still require role and set rules.
 - Target effects: venom; default Poison I duration verified and partial melee adapter implemented (see below).
 - Stat modifiers: accelerate, bulky, chipping, crushing, eroded, hard, jagged, organic, sharp, soft; avoid double-counting translated stats.
-- Block placement/filling: crackler, floatstoner, ignite, racker, refractive, terminus, vulcan, road_maker; interaction costs and cooldowns need verification.
+- Block placement/filling: crackler, floatstoner, ignite, racker, refractive, terminus, vulcan and road_maker implemented through right-click placement; see constraints below.
 - Other: gold_digger, imperial, chilled, holy and greedy implemented with constraints; cure_poison and cure_wither now use selected-tool effect hooks.
 
 SilentCompat, Tinkers Advanced and Ice & Fire complete inventories outstanding. Native Tinkers traits are not SG adapters.
@@ -293,3 +293,68 @@ Mighty at each bridge level with existing higher-strength potions and
 unequip expiration, broken tools, single/both-hand Confetti and projectile
 kills, diamond vs other ore tags, Silk Touch before/after composite
 assembly, native Silk Touch, creative mode and canceled block breaks.
+
+
+## Block placement and path filling
+
+Evidence (development snapshots, not independently confirmed exact release tags):
+- [Default trait JSON directory](https://github.com/SilentChaos512/Silent-Gear/tree/89a602a2866ff2746b6e44cdd1d3b79186d85d89/src/generated/resources/data/silentgear/silentgear_traits)
+- [BlockPlacerTrait](https://github.com/SilentChaos512/Silent-Gear/blob/89a602a2866ff2746b6e44cdd1d3b79186d85d89/src/main/java/net/silentchaos512/gear/gear/trait/BlockPlacerTrait.java),
+  [BlockFillerTrait](https://github.com/SilentChaos512/Silent-Gear/blob/89a602a2866ff2746b6e44cdd1d3b79186d85d89/src/main/java/net/silentchaos512/gear/gear/trait/BlockFillerTrait.java),
+  [PhantomLight](https://github.com/SilentChaos512/Silent-Gear/blob/89a602a2866ff2746b6e44cdd1d3b79186d85d89/src/main/java/net/silentchaos512/gear/block/PhantomLight.java)
+- [Tinkers BlockInteractionModifierHook](https://github.com/SlimeKnights/TinkersConstruct/blob/40341d960348b9979e2d5b0794b5325b4f18d12b/src/main/java/slimeknights/tconstruct/library/modifiers/hook/interaction/BlockInteractionModifierHook.java),
+  [BlockTransformModule](https://github.com/SlimeKnights/TinkersConstruct/blob/40341d960348b9979e2d5b0794b5325b4f18d12b/src/main/java/slimeknights/tconstruct/library/modifiers/modules/behavior/BlockTransformModule.java)
+- [Forge placement transaction](https://github.com/MinecraftForge/MinecraftForge/blob/1.20.x/src/main/java/net/minecraftforge/common/ForgeHooks.java), observed on the 1.20.x development line.
+
+| Trait | Output | Base durability | Cooldown |
+| --- | --- | ---: | ---: |
+| Crackler | Basalt | 3 | none |
+| Floatstoner | End stone | 3 | none |
+| Ignite | Fire | 1 | none |
+| Racker | Netherrack | 3 | none |
+| Refractive | SG phantom light | 5 | none |
+| Terminus | Stone | 3 | none |
+| Vulcan | Obsidian | 20 | 100 ticks |
+| Road Maker | Dirt paths from grass in a horizontal 3×3 plane | round(0.5 × changed blocks) | none |
+
+Each is capped at I. Right-click only, after normal block use, on melee or
+harvest tools with durability. Existing Tinkers interaction permissions and
+higher-priority native modifiers take precedence; Road Maker takes precedence
+over the generated-block adapters, and the first successful interaction wins.
+Sneaking bypasses Road Maker. Server-side mutation only, no spectator or
+adventure placement, no operation on broken tools or out-of-range/unloaded/
+outside-border positions. Each affected position must pass world and player
+placement permission checks.
+
+Ordinary blocks are placed via the actual BlockItem placement method with
+an ephemeral stack (including orientation and collision rules). Do not call
+the ephemeral stack's ItemStack.useOn inside the outer Forge use transaction:
+nested snapshot capture can interfere with protection-mod rollback. Fire
+uses the native BaseFireBlock placement check; itemless phantom lights use
+adjacent placement with survivability and collision checks. Refractive
+requires the actual SG block to be registered; no fallback fake light is
+introduced. The bridge does not modify the actual held item identity.
+
+Server interactions outside Forge's active block snapshot transaction are
+refused. Forge normally emits its block/multiblock place event and restores
+captured blocks plus the pre-use held item if that event is canceled. An
+already-issued sound, game event or cooldown may survive a cancellation;
+test with the actual claim/protection mods before treating this as accepted.
+This is not a replacement for server protection software.
+
+Base costs go through Tinkers damage hooks, so modifiers and creative
+resource rules remain active. Placement checks the stock strict remaining
+durability gate (> base cost + 1); Road Maker checks > total cost. Road
+Maker charges only successful changes rather than copying SG's source path
+that can charge despite insufficient durability. It also refuses covered
+grass where a path cannot survive. Native BlockItem sounds replace the
+source's additional randomized sound for ordinary blocks. Live SG trait
+datapack parameters and source client particles are not forwarded. These
+are partial equivalences.
+
+Manual regression: every output, directional basalt, obstructed/invalid
+placement, exact durability boundaries, Vulcan cooldown/other tools,
+creative and adventure, Road Maker 1–9 grass blocks, mixed blocks, covered
+grass, sneaking, multiple adapter traits and native right-click upgrades,
+Refractive without its target, protection cancellation (including multiple
+blocks and original tool NBT), dedicated server sync and inventory swaps.

@@ -135,7 +135,9 @@ public final class CompositeAlloyModifier extends Modifier implements ToolStatsM
                     MaterialDiscoveryState.silentGearTraits(decision.sourceMaterialId()),
                     decision.contributionLevel(), target ->
                             new ModifierEntry(new ModifierId(target), 1).isBound()
-                            && (!target.equals(TraitAdapterPlan.PIXIE_MODIFIER) || PixieModifier.isAvailable()))) {
+                            && (!target.equals(TraitAdapterPlan.PIXIE_MODIFIER) || PixieModifier.isAvailable())
+                            && (!target.equals(TraitAdapterPlan.REFRACTIVE_MODIFIER)
+                                    || BlockPlacementTraitModifier.refractiveAvailable()))) {
                 String adapterKey = decisionKey + "|" + adapter.sourceTrait();
                 if (adapter.status() != TraitAdapterPlan.Status.SUPPORTED) {
                     if ((adapter.status() == TraitAdapterPlan.Status.UNSUPPORTED

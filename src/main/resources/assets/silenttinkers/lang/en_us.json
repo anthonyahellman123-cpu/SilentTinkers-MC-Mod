@@ -67,5 +67,21 @@
   "modifier.silenttinkers.confetti": "Confetti",
   "modifier.silenttinkers.confetti.description": "Launches three fireworks on a player kill while held in either hand.",
   "modifier.silenttinkers.jabberwocky": "Jabberwocky",
-  "modifier.silenttinkers.jabberwocky.description": "May surprise you when mining diamond ore without Silk Touch."
+  "modifier.silenttinkers.jabberwocky.description": "May surprise you when mining diamond ore without Silk Touch.",
+  "modifier.silenttinkers.crackler": "Crackler",
+  "modifier.silenttinkers.crackler.description": "Creates basalt on right-click for a base cost of 3 durability.",
+  "modifier.silenttinkers.floatstoner": "Floatstoner",
+  "modifier.silenttinkers.floatstoner.description": "Creates end stone on right-click for a base cost of 3 durability.",
+  "modifier.silenttinkers.ignite": "Ignite",
+  "modifier.silenttinkers.ignite.description": "Places fire on right-click for a base cost of 1 durability.",
+  "modifier.silenttinkers.racker": "Racker",
+  "modifier.silenttinkers.racker.description": "Creates netherrack on right-click for a base cost of 3 durability.",
+  "modifier.silenttinkers.refractive": "Refractive",
+  "modifier.silenttinkers.refractive.description": "Creates phantom light on right-click for a base cost of 5 durability.",
+  "modifier.silenttinkers.terminus": "Terminus",
+  "modifier.silenttinkers.terminus.description": "Creates stone on right-click for a base cost of 3 durability.",
+  "modifier.silenttinkers.vulcan": "Vulcan",
+  "modifier.silenttinkers.vulcan.description": "Creates obsidian for 20 base durability with a five-second cooldown.",
+  "modifier.silenttinkers.road_maker": "Road Maker",
+  "modifier.silenttinkers.road_maker.description": "Converts grass to paths in a 3x3 area for half a durability per block, rounded. Sneak to bypass."
 }

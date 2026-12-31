@@ -359,6 +359,26 @@ final class TraitAdapterPlanTest {
         }
     }
 
+    @Test
+    void placementTraitsAreSingleLevelAndNeverLeakOutsideToolRoles() {
+        for (String name : List.of("crackler", "floatstoner", "ignite", "racker",
+                "refractive", "terminus", "vulcan", "road_maker")) {
+            var target = id("silenttinkers:" + name);
+            assertEquals(TraitAdapterPlan.Status.BELOW_THRESHOLD, adapter(name, 0).status());
+            assertEquals(TraitAdapterPlan.Status.TARGET_UNAVAILABLE,
+                    TraitAdapterPlan.create(List.of(id("silentgear:" + name)), 4, ignored -> false).get(0).status());
+            for (int level = 1; level <= 4; level++) {
+                var decision = adapter(name, level);
+                assertEquals(TraitAdapterPlan.Status.SUPPORTED, decision.status());
+                assertEquals(Map.of(target, 1), TraitAdapterPlan.applications(List.of(decision, adapter(name, 1)), List.of()));
+                assertTrue(TraitAdapterPlan.applications(List.of(decision), List.of(target)).isEmpty());
+            }
+            assertTrue(TraitAdapterPlan.isToolApplicable(target, true, true, false));
+            assertTrue(TraitAdapterPlan.isToolApplicable(target, false, false, true));
+            assertTrue(!TraitAdapterPlan.isToolApplicable(target, false, false, false));
+        }
+    }
+
     private static TraitAdapterPlan.Decision adapter(String name, int level) {
         return TraitAdapterPlan.create(List.of(id("silentgear:" + name)), level).get(0);
     }
