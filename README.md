@@ -242,7 +242,8 @@ compatibility mods from that profile (Tinkers' Compatibility, Tinkers
 Advanced, Mekanism and others) are not mandatory for the core bridge.
 Use a separate creative test world or backup; remove older Silent Tinkers
 JARs before installing the current one. CI compilation is not a runtime
-acceptance test.
+acceptance test. For placement adapters that normally appear on SG tips or
+upgrades, use the optional [disposable-world test fixture](testing/README.md).
 
 ## Automated build
 

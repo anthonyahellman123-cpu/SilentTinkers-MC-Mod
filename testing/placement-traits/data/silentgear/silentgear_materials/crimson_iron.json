@@ -1,0 +1,136 @@
+{
+  "type": "silentgear:standard",
+  "simple": true,
+  "harvest_tier": "minecraft:diamond",
+  "availability": {
+    "tier": 3,
+    "categories": [
+      "metal"
+    ],
+    "visible": true,
+    "gear_blacklist": [],
+    "can_salvage": true
+  },
+  "crafting_items": {
+    "main": {
+      "tag": "forge:ingots/crimson_iron"
+    }
+  },
+  "name": {
+    "translate": "material.silentgear.crimson_iron"
+  },
+  "stats": {
+    "main": {
+      "durability": 420,
+      "armor_durability": 27,
+      "enchantment_value": 14,
+      "rarity": 31,
+      "charging_value": 0.7,
+      "repair_value": 0.5,
+      "harvest_speed": 10,
+      "melee_damage": 3,
+      "magic_damage": 3,
+      "attack_speed": -0.1,
+      "ranged_damage": 2,
+      "ranged_speed": -0.1,
+      "projectile_speed": 1,
+      "projectile_accuracy": 1.1,
+      "armor": 18,
+      "armor/helmet": 3,
+      "armor/chestplate": 7,
+      "armor/leggings": 5,
+      "armor/boots": 3,
+      "armor_toughness": 2,
+      "magic_armor": 6
+    },
+    "rod": {
+      "melee_damage": {
+        "mul2": 0.1
+      }
+    },
+    "tip": {
+      "durability": {
+        "add": 224
+      },
+      "armor_durability": {
+        "add": 8
+      },
+      "harvest_speed": {
+        "add": 2
+      },
+      "melee_damage": {
+        "add": 2
+      },
+      "rarity": {
+        "add": 10
+      }
+    }
+  },
+  "traits": {
+    "main": [
+      {
+        "name": "silentgear:vulcan",
+        "level": 1
+      }
+    ],
+    "rod": [
+      {
+        "name": "silentgear:flexible",
+        "level": 3
+      }
+    ],
+    "tip": [
+      {
+        "name": "silentgear:fiery",
+        "level": 1
+      }
+    ]
+  },
+  "model": {
+    "main/all": [
+      {
+        "texture": "silentgear:main_generic_hc",
+        "color": "#FF6189"
+      },
+      {
+        "texture": "silentgear:_highlight"
+      }
+    ],
+    "main/fragment": [
+      {
+        "texture": "silentgear:metal",
+        "color": "#FF6189"
+      }
+    ],
+    "rod/all": [
+      {
+        "texture": "silentgear:rod_generic_lc",
+        "color": "#FF6189"
+      }
+    ],
+    "rod/part": [
+      {
+        "texture": "silentgear:rod",
+        "color": "#FF6189"
+      }
+    ],
+    "tip/all": [
+      {
+        "texture": "silentgear:tip_sharp",
+        "color": "#FF6189"
+      }
+    ],
+    "tip/part": [
+      {
+        "texture": "silentgear:tip_base"
+      },
+      {
+        "texture": "silentgear:tip",
+        "color": "#FF6189"
+      },
+      {
+        "texture": "silentgear:tip_shine"
+      }
+    ]
+  }
+}

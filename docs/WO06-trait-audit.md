@@ -358,3 +358,10 @@ creative and adventure, Road Maker 1–9 grass blocks, mixed blocks, covered
 grass, sneaking, multiple adapter traits and native right-click upgrades,
 Refractive without its target, protection cancellation (including multiple
 blocks and original tool NBT), dedicated server sync and inventory swaps.
+
+The optional [placement-traits runtime fixture](../testing/README.md) exposes
+these eight stock trait IDs on isolated MAIN material definitions in a disposable
+world. It is outside mod resources and does not change the production material
+catalog. The current provider reads MAIN traits only; a native tip-only trait
+is not automatically forwarded to a composite head. This fixture makes that
+scope explicit and provides inputs for manual tests, but has not been run in game.

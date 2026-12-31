@@ -1,0 +1,146 @@
+{
+  "type": "silentgear:standard",
+  "simple": true,
+  "harvest_tier": "minecraft:iron",
+  "availability": {
+    "tier": 2,
+    "categories": [
+      "metal"
+    ],
+    "visible": true,
+    "gear_blacklist": [],
+    "can_salvage": true
+  },
+  "crafting_items": {
+    "main": {
+      "tag": "forge:ingots/iron"
+    },
+    "subs": {
+      "rod": {
+        "tag": "forge:rods/iron"
+      }
+    }
+  },
+  "name": {
+    "translate": "material.silentgear.iron"
+  },
+  "stats": {
+    "main": {
+      "durability": 250,
+      "armor_durability": 15,
+      "enchantment_value": 14,
+      "rarity": 20,
+      "charging_value": 0.7,
+      "harvest_speed": 6,
+      "melee_damage": 2,
+      "magic_damage": 1,
+      "attack_speed": 0,
+      "attack_speed/axe": -0.1,
+      "attack_speed/hoe": 0,
+      "ranged_damage": 1,
+      "ranged_speed": 0.1,
+      "projectile_speed": 1,
+      "projectile_accuracy": 1.1,
+      "armor": 15,
+      "armor/helmet": 2,
+      "armor/chestplate": 6,
+      "armor/leggings": 5,
+      "armor/boots": 2,
+      "magic_armor": 6
+    },
+    "rod": {},
+    "tip": {
+      "durability": {
+        "add": 128
+      },
+      "armor_durability": {
+        "add": 4
+      },
+      "harvest_speed": {
+        "add": 1
+      },
+      "melee_damage": {
+        "add": 1
+      },
+      "ranged_speed": {
+        "add": 0.2
+      },
+      "rarity": {
+        "add": 8
+      }
+    }
+  },
+  "traits": {
+    "main": [
+      {
+        "name": "silentgear:crackler",
+        "level": 1
+      }
+    ],
+    "rod": [
+      {
+        "name": "silentgear:flexible",
+        "level": 2
+      },
+      {
+        "name": "silentgear:magnetic",
+        "level": 3,
+        "conditions": [
+          {
+            "type": "silentgear:material_ratio",
+            "ratio": 0.5
+          }
+        ]
+      }
+    ],
+    "tip": [
+      {
+        "name": "silentgear:malleable",
+        "level": 2
+      }
+    ]
+  },
+  "model": {
+    "main/all": [
+      {
+        "texture": "silentgear:main_generic_hc"
+      },
+      {
+        "texture": "silentgear:_highlight"
+      }
+    ],
+    "main/fragment": [
+      {
+        "texture": "silentgear:metal"
+      }
+    ],
+    "rod/all": [
+      {
+        "texture": "silentgear:rod_generic_lc",
+        "color": "#D8D8D8"
+      }
+    ],
+    "rod/part": [
+      {
+        "texture": "silentgear:rod",
+        "color": "#D8D8D8"
+      }
+    ],
+    "tip/all": [
+      {
+        "texture": "silentgear:tip_sharp"
+      }
+    ],
+    "tip/part": [
+      {
+        "texture": "silentgear:tip_base"
+      },
+      {
+        "texture": "silentgear:tip"
+      },
+      {
+        "texture": "silentgear:tip_shine"
+      }
+    ]
+  }
+}
