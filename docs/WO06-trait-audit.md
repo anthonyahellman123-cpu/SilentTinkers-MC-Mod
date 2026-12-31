@@ -377,3 +377,5 @@ Reusable casting now covers pick head, small axe head, small blade, adze head (2
 [Upstream stock trait](https://github.com/SilentChaos512/Silent-Gear/blob/89a602a2866ff2746b6e44cdd1d3b79186d85d89/src/generated/resources/data/silentgear/silentgear_traits/fireproof.json) states that the item cannot be destroyed by fire or lava. Bridge caps at one level and cancels only fire-tagged ItemEntity damage. Does not grant player fire resistance, alter enchantment slots, prevent normal despawn or protect from explosions/void. Manual dropped-item tests in fire/lava and unrelated damage remain required.
 
 Pinned Tinkers v3.11.2.166 exposes [per-role scales on MaterialStatsModule](https://github.com/SlimeKnights/TinkersConstruct/blob/v3.11.2.166/src/main/java/slimeknights/tconstruct/library/tools/definition/module/material/MaterialStatsModule.java); custom tool material hooks without that module retain their previous unscaled delta.
+
+Fireproof uses the pinned 1.20.1 Mojmap/SRG method selectors for ItemEntity.hurt because this project does not generate a Minecraft Mixin refmap. Runtime injection still requires one matching method.
