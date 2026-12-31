@@ -12,7 +12,7 @@ import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandlerItem;
-import net.minecraftforge.registries.ForgeRegistries;
+import com.anthonyahellman.silenttinkers.registry.ModFluids;
 
 import javax.annotation.Nullable;
 
@@ -22,6 +22,8 @@ public final class OdmSteamHandler implements IFluidHandlerItem, ICapabilityProv
     private final ItemStack stack;
     private final LazyOptional<IFluidHandlerItem> cap = LazyOptional.of(() -> this);
 
+    private LazyOptional<Object> gas;
+
     public OdmSteamHandler(ItemStack stack) { this.stack = stack; }
     @Override public ItemStack getContainer() { return stack; }
     @Override public int getTanks() { return 1; }
@@ -29,21 +31,23 @@ public final class OdmSteamHandler implements IFluidHandlerItem, ICapabilityProv
     @Override public FluidStack getFluidInTank(int tank) {
         // Report a tagged steam representative if installed, independent of source.
         if (tank != 0 || OdmEquipment.fuel(stack) == 0) return FluidStack.EMPTY;
-        var fluid = ForgeRegistries.FLUIDS.tags().getTag(STEAM).stream().findFirst().orElse(null);
-        return fluid == null ? FluidStack.EMPTY : new FluidStack(fluid, OdmEquipment.fuel(stack));
+        return new FluidStack(ModFluids.STEAM.get(), OdmEquipment.fuel(stack));
     }
     @Override public boolean isFluidValid(int tank, FluidStack fluid) {
         return tank == 0 && !fluid.isEmpty() && fluid.getFluid().is(STEAM);
     }
     @Override public int fill(FluidStack resource, FluidAction action) {
         if (!isFluidValid(0, resource) || stack.getCount() != 1) return 0;
-        int accepted = Math.min(resource.getAmount(), Math.max(0, getTankCapacity(0) - OdmEquipment.fuel(stack)));
-        if (accepted > 0 && action.execute()) OdmEquipment.setFuel(stack, OdmEquipment.fuel(stack) + accepted);
-        return accepted;
+        return OdmEquipment.acceptFuel(stack, resource.getAmount(), action.execute());
     }
     @Override public FluidStack drain(FluidStack resource, FluidAction action) { return FluidStack.EMPTY; }
     @Override public FluidStack drain(int maxDrain, FluidAction action) { return FluidStack.EMPTY; }
     @Override public <T> LazyOptional<T> getCapability(Capability<T> capability, @Nullable Direction side) {
-        return capability == ForgeCapabilities.FLUID_HANDLER_ITEM ? cap.cast() : LazyOptional.empty();
+        if (capability == ForgeCapabilities.FLUID_HANDLER_ITEM) return cap.cast();
+        if (OdmMekanismSteam.matches(capability)) {
+            if (gas == null) gas = OdmMekanismSteam.create(stack);
+            return gas.cast();
+        }
+        return LazyOptional.empty();
     }
 }

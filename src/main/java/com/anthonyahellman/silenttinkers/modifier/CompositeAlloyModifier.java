@@ -72,7 +72,11 @@ public final class CompositeAlloyModifier extends Modifier implements ToolStatsM
                 .toList();
         List<TraitForwardingPlan.Decision<ModifierEntry>> allDecisions = new java.util.ArrayList<>();
         List<String> fingerprints = new java.util.ArrayList<>();
-        for (MaterialVariant material : context.getMaterials()) {
+        var materialHook = context.getHook(ToolHooks.TOOL_MATERIALS);
+        var statTypes = materialHook.getStatTypes(context.getDefinition());
+        for (int index = 0; index < context.getMaterials().size(); index++) {
+            MaterialVariant material = context.getMaterials().get(index);
+            if (index >= statTypes.size() || !HeadMaterialStats.ID.equals(statTypes.get(index))) continue;
             if (!material.getVariant().getId().equals(CompositePickHeadCastingRecipe.MATERIAL)) {
                 continue;
             }
@@ -206,15 +210,13 @@ public final class CompositeAlloyModifier extends Modifier implements ToolStatsM
             }
         }
 
-        // Preserve existing purchased Silk Touch or Fortune as well as native material
+        // Preserve existing purchased modifiers as well as native material
         // traits. Do not let the bridge insert Silk Touch on a tool already using Luck.
         List<ResourceLocation> exclusions = new java.util.ArrayList<>();
         allNativeModifierIds.forEach(id -> exclusions.add(new ResourceLocation(id.getNamespace(), id.getPath())));
         context.getUpgrades().forEach(entry -> {
             ResourceLocation id = new ResourceLocation(entry.getId().getNamespace(), entry.getId().getPath());
-            if (id.equals(TraitAdapterPlan.LUCK_MODIFIER) || id.equals(TraitAdapterPlan.SILKY_MODIFIER)) {
-                exclusions.add(id);
-            }
+            exclusions.add(id);
         });
         Map<ResourceLocation, Integer> applications = TraitAdapterPlan.applications(supportedAdapters, exclusions);
         applications.forEach((target, level) -> builder.add(new ModifierEntry(new ModifierId(target), level)));
@@ -234,7 +236,11 @@ public final class CompositeAlloyModifier extends Modifier implements ToolStatsM
     @Override
     public void addToolStats(IToolContext context, ModifierEntry modifier, ModifierStatsBuilder builder) {
         boolean foundComposite = false;
-        for (MaterialVariant material : context.getMaterials()) {
+        var materialHook = context.getHook(ToolHooks.TOOL_MATERIALS);
+        var statTypes = materialHook.getStatTypes(context.getDefinition());
+        for (int index = 0; index < context.getMaterials().size(); index++) {
+            MaterialVariant material = context.getMaterials().get(index);
+            if (index >= statTypes.size() || !HeadMaterialStats.ID.equals(statTypes.get(index))) continue;
             if (!material.getVariant().getId().equals(CompositePickHeadCastingRecipe.MATERIAL)) {
                 continue;
             }
@@ -258,7 +264,7 @@ public final class CompositeAlloyModifier extends Modifier implements ToolStatsM
                 continue;
             }
             AlloyStatSnapshot stats = decoded.orElseThrow();
-            apply(stats, builder);
+            apply(stats, builder, materialHook.scaleStats(context.getDefinition(), index));
             RuntimeBridgeHealth.markCompositeStatsApplied();
             String variantKey = material.getVariant().toString();
             if (LOGGED_STAT_VARIANTS.add(variantKey)) {
@@ -277,11 +283,15 @@ public final class CompositeAlloyModifier extends Modifier implements ToolStatsM
         }
     }
 
-    private static void apply(AlloyStatSnapshot stats, ModifierStatsBuilder builder) {
-        ToolStats.DURABILITY.add(builder, stats.durability() - PLACEHOLDER_DURABILITY);
-        ToolStats.MINING_SPEED.add(builder, stats.miningSpeed() - PLACEHOLDER_MINING_SPEED);
-        ToolStats.ATTACK_DAMAGE.add(builder, stats.meleeDamage() - PLACEHOLDER_MELEE_DAMAGE);
-        ToolStats.ATTACK_SPEED.add(builder, stats.attackSpeed());
+    static float scaledDelta(float evaluated, float placeholder, float scale) {
+        return (evaluated - placeholder) * scale;
+    }
+
+    private static void apply(AlloyStatSnapshot stats, ModifierStatsBuilder builder, float scale) {
+        ToolStats.DURABILITY.add(builder, scaledDelta(stats.durability(), PLACEHOLDER_DURABILITY, scale));
+        ToolStats.MINING_SPEED.add(builder, scaledDelta(stats.miningSpeed(), PLACEHOLDER_MINING_SPEED, scale));
+        ToolStats.ATTACK_DAMAGE.add(builder, scaledDelta(stats.meleeDamage(), PLACEHOLDER_MELEE_DAMAGE, scale));
+        ToolStats.ATTACK_SPEED.add(builder, scaledDelta(stats.attackSpeed(), 0, scale));
 
         Tier tier = TierSortingRegistry.byName(stats.harvestTier());
         if (tier != null) {

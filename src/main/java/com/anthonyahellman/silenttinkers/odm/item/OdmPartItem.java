@@ -38,6 +38,9 @@ public final class OdmPartItem extends Item {
                 case LAUNCHER -> String.format(java.util.Locale.ROOT, "%.2fx retraction | %.2fx efficiency", s.reel(), s.efficiency());
             };
             tooltip.add(Component.literal(stats).withStyle(ChatFormatting.GRAY));
+            if (role != Role.FRAME) tooltip.add(Component.literal("Condition: "
+                    + (s.durability() - OdmEquipment.wear(stack)) + " / " + s.durability())
+                    .withStyle(OdmEquipment.usable(stack) ? ChatFormatting.GRAY : ChatFormatting.RED));
         }, () -> tooltip.add(Component.translatable("tooltip.silenttinkers.odm_blank").withStyle(ChatFormatting.GRAY)));
     }
 

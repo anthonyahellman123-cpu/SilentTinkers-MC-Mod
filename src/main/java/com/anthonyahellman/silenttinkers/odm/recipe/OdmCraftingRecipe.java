@@ -22,7 +22,7 @@ import java.util.List;
 
 /** Special recipes preserve the exact input composition and never consume extra slots. */
 public final class OdmCraftingRecipe extends CustomRecipe {
-    public enum Operation { BIND, ASSEMBLE, REFILL, SWAP_CANISTER, TRANSFER_STEAM }
+    public enum Operation { BIND, ASSEMBLE, REFILL, SWAP_CANISTER, TRANSFER_STEAM, REPAIR_PART }
     private final Operation operation;
     public OdmCraftingRecipe(ResourceLocation id, CraftingBookCategory category, Operation operation) {
         super(id, category);
@@ -45,6 +45,7 @@ public final class OdmCraftingRecipe extends CustomRecipe {
                 yield harness;
             }
             case REFILL -> refill(inputs);
+            case REPAIR_PART -> repair(inputs);
             case SWAP_CANISTER -> swap(inputs).map(OdmEquipment.CanisterSwap::harness).orElse(ItemStack.EMPTY);
             case TRANSFER_STEAM -> transfer(inputs).map(OdmEquipment.TankTransfer::receiver).orElse(ItemStack.EMPTY);
         };
@@ -86,8 +87,15 @@ public final class OdmCraftingRecipe extends CustomRecipe {
 
     private static java.util.Optional<OdmEquipment.CanisterSwap> swap(List<ItemStack> inputs) {
         if (inputs.size() != 2) return java.util.Optional.empty();
-        boolean left = OdmEquipment.isCanister(inputs.get(0));
-        return OdmEquipment.swapCanister(inputs.get(left ? 1 : 0), inputs.get(left ? 0 : 1), left);
+        boolean left = inputs.get(0).getItem() instanceof OdmPartItem;
+        return OdmEquipment.swapPart(inputs.get(left ? 1 : 0), inputs.get(left ? 0 : 1), left);
+    }
+
+    private static ItemStack repair(List<ItemStack> inputs) {
+        if (inputs.size() != 2) return ItemStack.EMPTY;
+        boolean firstPart = inputs.get(0).getItem() instanceof OdmPartItem;
+        return OdmEquipment.repairPart(inputs.get(firstPart ? 0 : 1), inputs.get(firstPart ? 1 : 0))
+                .orElse(ItemStack.EMPTY);
     }
 
     private static java.util.Optional<OdmEquipment.TankTransfer> transfer(List<ItemStack> inputs) {
@@ -105,7 +113,7 @@ public final class OdmCraftingRecipe extends CustomRecipe {
         }
         if (operation == Operation.SWAP_CANISTER) {
             swap(inputs).ifPresent(plan -> {
-                int slot = slots.get(OdmEquipment.isCanister(inputs.get(0)) ? 0 : 1);
+                int slot = slots.get(inputs.get(0).getItem() instanceof OdmPartItem ? 0 : 1);
                 remains.set(slot, plan.removed());
             });
         } else {
@@ -120,6 +128,7 @@ public final class OdmCraftingRecipe extends CustomRecipe {
     @Override public RecipeSerializer<?> getSerializer() {
         return switch (operation) {
             case BIND -> ModRecipes.ODM_BIND.get();
+            case REPAIR_PART -> ModRecipes.ODM_REPAIR_PART.get();
             case ASSEMBLE -> ModRecipes.ODM_ASSEMBLE.get();
             case REFILL -> ModRecipes.ODM_REFILL.get();
             case SWAP_CANISTER -> ModRecipes.ODM_SWAP_CANISTER.get();

@@ -63,6 +63,15 @@ public record OdmMaterialStats(int durability, int armor, double toughness,
         return (int) (bounded * removedCapacity / total);
     }
 
+    public static int addWear(int current, int amount, int durability) {
+        long bounded = Math.max(0, Math.min(durability, current));
+        return (int) Math.min(Math.max(0, durability), bounded + Math.max(0L, amount));
+    }
+
+    public static int acceptedFuel(int capacity, int fuel, long offered) {
+        return (int) Math.min(Math.max(0L, offered), Math.max(0L, (long) capacity - Math.max(0, fuel)));
+    }
+
     public static int transferableFuel(int donorFuel, int receiverFuel, int receiverCapacity) {
         return Math.min(Math.max(0, donorFuel), Math.max(0, receiverCapacity - receiverFuel));
     }

@@ -7,6 +7,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
 import com.anthonyahellman.silenttinkers.odm.item.OdmEquipment;
+import static com.anthonyahellman.silenttinkers.odm.item.OdmPartItem.Role;
 import com.anthonyahellman.silenttinkers.odm.item.OdmMaterialStats;
 import com.anthonyahellman.silenttinkers.odm.network.ModNetwork;
 import net.minecraft.server.level.ServerPlayer;
@@ -80,6 +81,17 @@ public final class GrappleState {
 
         boolean left = state.getBoolean("left_active");
         boolean right = state.getBoolean("right_active");
+        ItemStack equipment = harness(player);
+        if (!player.isCreative()) {
+            if (left && !OdmEquipment.sideUsable(equipment, true)) {
+                state.putBoolean("left_active", false); left = false; state.putInt("release_grace", 12);
+                sync(player, state);
+            }
+            if (right && !OdmEquipment.sideUsable(equipment, false)) {
+                state.putBoolean("right_active", false); right = false; state.putInt("release_grace", 12);
+                sync(player, state);
+            }
+        }
         boolean hadReleaseGrace = state.getInt("release_grace") > 0;
         Vec3 velocity = applyReleaseGrace(player, state, player.getDeltaMovement());
         if (!left && !right) {
@@ -92,7 +104,7 @@ public final class GrappleState {
 
         var profile = OdmEquipment.profile(harness(player));
         boolean boost = state.getBoolean("boost") && (player.isCreative()
-                || OdmEquipment.consume(harness(player), OdmMaterialStats.boostCost(profile.efficiency())));
+                || (OdmEquipment.boostUsable(equipment) && OdmEquipment.consume(equipment, OdmMaterialStats.boostCost(profile.efficiency()))));
         boolean autoDetach = isAutoDetachEnabled(state);
         if (left) {
             velocity = tickCable(player, state, "left", velocity, boost ? BOOST_REEL_SPEED * profile.reel(true) : 0, autoDetach, profile.pull(true));
@@ -112,6 +124,28 @@ public final class GrappleState {
             }
         }
 
+        if (!player.isCreative()) {
+            for (String side : new String[]{"left", "right"}) {
+                boolean active = state.getBoolean(side + "_active");
+                int ticks = state.getInt(side + "_wear_ticks") + (active ? 1 : 0);
+                if (ticks >= 40) {
+                    OdmEquipment.wearComponent(equipment, Role.CABLE, side.equals("left"), 1);
+                    OdmEquipment.wearComponent(equipment, Role.ANCHOR, side.equals("left"), 1);
+                    ticks = 0;
+                }
+                state.putInt(side + "_wear_ticks", ticks);
+            }
+            int boostTicks = state.getInt("boost_wear_ticks") + (boost ? 1 : 0);
+            if (boostTicks >= 40) {
+                for (boolean side : new boolean[]{true, false}) {
+                    OdmEquipment.wearComponent(equipment, Role.CANISTER, side, 1);
+                    if (state.getBoolean((side ? "left" : "right") + "_active"))
+                        OdmEquipment.wearComponent(equipment, Role.LAUNCHER, side, 1);
+                }
+                boostTicks = 0;
+            }
+            state.putInt("boost_wear_ticks", boostTicks);
+        }
         velocity = applyDirectionalControl(player, state, velocity, boost);
 
         if (!player.onGround()) {
@@ -160,6 +194,7 @@ public final class GrappleState {
             return;
         }
 
+        if (!player.isCreative() && !OdmEquipment.sideUsable(harness(player), side.equals("left"))) return;
         Vec3 start = player.getEyePosition();
         double range = OdmEquipment.profile(harness(player)).range(side.equals("left"));
         if (requestedTarget == null || !Double.isFinite(requestedTarget.x) || !Double.isFinite(requestedTarget.y)
@@ -183,6 +218,10 @@ public final class GrappleState {
         state.putDouble(side + "_length", Math.max(MIN_ROPE_LENGTH,
                 player.position().distanceTo(anchor) * 0.98D));
         state.putBoolean(activeKey, true);
+        if (!player.isCreative()) {
+            OdmEquipment.wearComponent(harness(player), Role.ANCHOR, side.equals("left"), 1);
+            OdmEquipment.wearComponent(harness(player), Role.LAUNCHER, side.equals("left"), 1);
+        }
     }
 
     private static void toggleAutoDetach(ServerPlayer player, CompoundTag state) {

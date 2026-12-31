@@ -73,3 +73,10 @@ estimates remain provisional.
   Mantle 1.11.104. Stock ATM9's recorded list uses older builds; update the
   two base mods for development testing rather than lowering the core minimum
   version without compatibility validation.
+
+### Component service and steam interoperability
+- Non-frame components retain separate condition in their existing saved material payload; older equipment starts unworn. Attachment wears the anchor/launcher; each 40 active ticks wears the cable/anchor, each 40 boost ticks wears canisters and active launchers. Creative use does not wear parts.
+- A broken side cannot attach and detaches on the next tick. Both canisters must be usable for boost. Broken components are retained, not destroyed. The frame continues to use vanilla armor durability and material-specific anvil repair.
+- Craft a harness with a bound non-frame component to swap it; component before harness selects left, after selects right. The removed component is returned with its condition. Existing canister fuel allocation remains proportional. Craft a worn loose component with the exact original material to restore 25% of its maximum condition.
+- Input-only Forge fluid handler accepts the forge:steam tag (including native tank-only Silent Tinkers steam and GTCEu steam). Optional Mekanism 1.20.1 steam gas input uses the same pooled charge; non-steam is rejected. No external extraction, no weight. Water + coal fallback and tank-to-tank recipe remain.
+- Live pack testing is required for external machine filling and worn-side movement.

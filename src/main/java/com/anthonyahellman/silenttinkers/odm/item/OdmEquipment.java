@@ -58,6 +58,63 @@ public final class OdmEquipment {
                 t.getDouble("MovementBonus"), t.getDouble("AccelerationBonus"))));
     }
 
+    public static int wear(ItemStack part) {
+        return readPart(part).map(data -> OdmMaterialStats.addWear(
+                part.getTag().getCompound(PART).getInt("Wear"), 0, data.stats().durability())).orElse(0);
+    }
+
+    public static boolean usable(ItemStack part) {
+        return readPart(part).map(data -> wear(part) < data.stats().durability()).orElse(false);
+    }
+
+    public static Optional<ItemStack> repairPart(ItemStack part, ItemStack material) {
+        var data = readPart(part);
+        if (data.isEmpty() || wear(part) == 0 || !ItemStack.isSameItemSameTags(data.get().material(), material))
+            return Optional.empty();
+        ItemStack result = part.copy();
+        int durability = data.get().stats().durability();
+        result.getTag().getCompound(PART).putInt("Wear",
+                Math.max(0, wear(part) - Math.max(1, durability / 4)));
+        return Optional.of(result);
+    }
+
+    private static int componentIndex(List<ItemStack> parts, Role role, boolean left) {
+        int occurrence = left ? 0 : 1;
+        for (int i = 0; i < parts.size(); i++) {
+            if (((OdmPartItem) parts.get(i).getItem()).role() == role && occurrence-- == 0) return i;
+        }
+        return -1;
+    }
+
+    public static boolean componentUsable(ItemStack harness, Role role, boolean left) {
+        var installed = parts(harness);
+        if (installed.isEmpty()) return true; // legacy/creative harness
+        int index = componentIndex(installed, role, left);
+        return index >= 0 && usable(installed.get(index));
+    }
+
+    public static boolean sideUsable(ItemStack harness, boolean left) {
+        return componentUsable(harness, Role.CABLE, left) && componentUsable(harness, Role.ANCHOR, left)
+                && componentUsable(harness, Role.LAUNCHER, left);
+    }
+
+    public static boolean boostUsable(ItemStack harness) {
+        return componentUsable(harness, Role.CANISTER, true) && componentUsable(harness, Role.CANISTER, false);
+    }
+
+    public static void wearComponent(ItemStack harness, Role role, boolean left, int amount) {
+        if (amount <= 0 || role == Role.FRAME) return; // vanilla armor durability owns the frame
+        var installed = parts(harness);
+        int index = componentIndex(installed, role, left);
+        if (index < 0) return;
+        ItemStack part = installed.get(index);
+        int limit = readPart(part).orElseThrow().stats().durability();
+        int updated = OdmMaterialStats.addWear(wear(part), amount, limit);
+        part.getTag().getCompound(PART).putInt("Wear", updated);
+        harness.getTag().getCompound(EQUIPMENT).getList("Parts", Tag.TAG_COMPOUND)
+                .set(index, part.save(new CompoundTag()));
+    }
+
     public static boolean validParts(List<ItemStack> parts) {
         if (parts.size() != 9) return false;
         EnumMap<Role, Integer> counts = new EnumMap<>(Role.class);
@@ -146,6 +203,13 @@ public final class OdmEquipment {
     public static void setFuel(ItemStack stack, int amount) {
         stack.getOrCreateTag().putInt(FUEL, Math.max(0, Math.min(capacity(stack), amount)));
     }
+    public static int acceptFuel(ItemStack stack, long amount, boolean execute) {
+        if (stack.getCount() != 1) return 0;
+        int accepted = OdmMaterialStats.acceptedFuel(capacity(stack), fuel(stack), amount);
+        if (execute && accepted > 0) setFuel(stack, fuel(stack) + accepted);
+        return accepted;
+    }
+
     public static boolean consume(ItemStack stack, int amount) {
         if (amount < 0 || fuel(stack) < amount) return false;
         setFuel(stack, fuel(stack) - amount);
@@ -179,6 +243,22 @@ public final class OdmEquipment {
         assemble(result, updated);
         setFuel(result, newFuel);
         return Optional.of(new CanisterSwap(result, old));
+    }
+
+    /** Frame replacement is deliberately excluded: its wear is managed by armor/anvil mechanics. */
+    public static Optional<CanisterSwap> swapPart(ItemStack harness, ItemStack replacement, boolean left) {
+        if (!(harness.getItem() instanceof OdmHarnessItem) || !(replacement.getItem() instanceof OdmPartItem item)
+                || readPart(replacement).isEmpty() || item.role() == Role.FRAME) return Optional.empty();
+        if (item.role() == Role.CANISTER) return swapCanister(harness, replacement, left);
+        var original = parts(harness);
+        int index = componentIndex(original, item.role(), left);
+        if (index < 0) return Optional.empty();
+        var updated = new ArrayList<>(original);
+        ItemStack removed = updated.set(index, replacement.copy());
+        ItemStack result = harness.copy();
+        assemble(result, updated);
+        setFuel(result, fuel(harness));
+        return Optional.of(new CanisterSwap(result, removed));
     }
 
     public record TankTransfer(ItemStack donor, ItemStack receiver) {}

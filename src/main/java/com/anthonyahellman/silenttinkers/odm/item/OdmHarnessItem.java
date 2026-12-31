@@ -72,7 +72,10 @@ public final class OdmHarnessItem extends ArmorItem {
                 p.range(true), p.range(false), p.maxSpeed() * 20)));
         for (ItemStack part : OdmEquipment.parts(stack)) {
             var data = OdmEquipment.readPart(part).orElseThrow();
-            tooltip.add(Component.translatable(part.getDescriptionId()).append(": ").append(data.material().getHoverName()));
+            var line = Component.translatable(part.getDescriptionId()).append(": ").append(data.material().getHoverName());
+            if (((OdmPartItem) part.getItem()).role() != OdmPartItem.Role.FRAME)
+                line.append(" (" + (data.stats().durability() - OdmEquipment.wear(part)) + "/" + data.stats().durability() + ")");
+            tooltip.add(line);
         }
     }
 

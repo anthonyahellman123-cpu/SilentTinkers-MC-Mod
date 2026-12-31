@@ -35,5 +35,17 @@ public final class ModFluids {
                 .slopeFindDistance(2).levelDecreasePerBlock(2);
     }
 
+    public static final RegistryObject<FluidType> STEAM_TYPE = FLUID_TYPES.register("steam",
+            () -> new com.anthonyahellman.silenttinkers.fluid.OdmSteamFluidType(
+                    FluidType.Properties.create().density(-100).viscosity(100).temperature(373)));
+    public static final RegistryObject<FlowingFluid> STEAM = FLUIDS.register(
+            "steam", () -> new ForgeFlowingFluid.Source(steamProperties()));
+    public static final RegistryObject<FlowingFluid> FLOWING_STEAM = FLUIDS.register(
+            "flowing_steam", () -> new ForgeFlowingFluid.Flowing(steamProperties()));
+
+    private static ForgeFlowingFluid.Properties steamProperties() {
+        return new ForgeFlowingFluid.Properties(STEAM_TYPE, STEAM, FLOWING_STEAM);
+    }
+
     private ModFluids() {}
 }
