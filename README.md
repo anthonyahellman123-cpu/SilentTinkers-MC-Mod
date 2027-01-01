@@ -6,10 +6,17 @@ identity into Tinkers' Construct's multipart tool system.
 ## Compatibility baseline
 
 - Minecraft 1.20.1
-- Forge 47.4.10
-- Tinkers' Construct 3.11.2.166
-- Mantle 1.11.104
-- Silent Gear 3.6.7
+- Forge 47.4.0 or newer (Minecraft 1.20.1)
+- Tinkers' Construct 3.10.2.92 or newer
+- Mantle 1.11.79 or newer
+- Silent Gear 3.6.7 or newer
+- Silent Lib 8.0.0 or newer
+
+The minimum versions match the reported stock ATM9 environment. The permanent
+CI workflow also compiles and tests the formerly pinned Forge 47.4.10,
+Tinkers 3.11.2.166 and Mantle 1.11.104 profile. Install the `atm9-minimum`
+artifact; later same-platform dependencies are accepted but not guaranteed to
+be compatible beyond tested profiles. See [compatibility policy](docs/COMPATIBILITY.md).
 
 ## Design rule
 
@@ -225,14 +232,14 @@ pipe implementation.
 
 ## Recommended runtime test profile
 
-Use Minecraft 1.20.1, Forge 47.4.10 and Java 17. For an isolated
-compatibility test install these exact baseline JARs alongside the latest
-Silent Tinkers build:
+Use Minecraft 1.20.1, Forge 47.4.0 and Java 17. For an isolated
+compatibility test install these exact baseline JARs alongside the minimum-profile
+Silent Tinkers build; for ATM9, keep the pack's existing dependencies:
 
 - Silent Gear 3.6.7
 - Silent Lib 8.0.0
-- Tinkers' Construct 3.11.2.166
-- Mantle 1.11.104
+- Tinkers' Construct 3.10.2.92
+- Mantle 1.11.79
 
 For a second pass testing Botania Elementium/Pixilate and foreign
 materials, add SilentCompat 1.4.0, Botania 1.20.1-455-FORGE and its required

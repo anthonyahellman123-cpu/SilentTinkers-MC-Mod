@@ -26,6 +26,22 @@ above the tested range are accepted, not guaranteed to be compatible.
 - [Tool parts and costs](https://github.com/SlimeKnights/TinkersConstruct/blob/v3.10.2.92/src/main/java/slimeknights/tconstruct/tools/data/ToolsRecipeProvider.java) confirm the eight existing cast recipes and costs.
 - [MaterialModel](https://github.com/SlimeKnights/TinkersConstruct/blob/v3.10.2.92/src/main/java/slimeknights/tconstruct/library/client/model/tools/MaterialModel.java) retains the existing client mixin target signature.
 
+## API differences caught by the matrix
+
+The first ATM9 compile exposed four calls to methods introduced in newer Tinkers.
+The compatibility bridge now caches detection of the newer projectile flag,
+retaining melee-only Venom, Fiery and conditional damage. The older melee
+contexts do not carry projectile contexts. Both Tinkers versions use
+`IMaterialItem.MATERIAL_TAG` for standard material items, so starcharging
+stages the replacement in copied NBT and validates the material read-back
+before committing it, preserving unrelated stack data. New tests exercise
+the legacy, newer and failing projectile paths and NBT preservation.
+
+Upstream: [old ToolAttackContext](https://github.com/SlimeKnights/TinkersConstruct/blob/v3.10.2.92/src/main/java/slimeknights/tconstruct/library/tools/context/ToolAttackContext.java),
+[new ToolAttackContext](https://github.com/SlimeKnights/TinkersConstruct/blob/v3.11.2.166/src/main/java/slimeknights/tconstruct/library/tools/context/ToolAttackContext.java),
+[old IMaterialItem](https://github.com/SlimeKnights/TinkersConstruct/blob/v3.10.2.92/src/main/java/slimeknights/tconstruct/library/tools/part/IMaterialItem.java),
+[new IMaterialItem](https://github.com/SlimeKnights/TinkersConstruct/blob/v3.11.2.166/src/main/java/slimeknights/tconstruct/library/tools/part/IMaterialItem.java).
+
 ## Manual acceptance
 
 Install only the minimum-profile Silent Tinkers JAR into a stock ATM9

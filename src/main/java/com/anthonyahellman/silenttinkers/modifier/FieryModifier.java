@@ -1,5 +1,6 @@
 package com.anthonyahellman.silenttinkers.modifier;
 
+import com.anthonyahellman.silenttinkers.compat.tconstruct.TinkersCompatibility;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -26,7 +27,7 @@ public final class FieryModifier extends Modifier implements MeleeHitModifierHoo
         LivingEntity target = context.getLivingTarget();
         var player = context.getPlayerAttacker();
         if (target == null || target.level().isClientSide || !target.isAlive() || player == null
-                || context.isProjectile() || context.getHand() != InteractionHand.MAIN_HAND
+                || TinkersCompatibility.isProjectile(context) || context.getHand() != InteractionHand.MAIN_HAND
                 || !tool.hasTag(TinkerTags.Items.MELEE_WEAPON) || !(damageDealt > 0)) return;
         // Preserve a pre-existing, real Fire Aspect enchantment rather than upgrading it.
         if (EnchantmentHelper.getTagEnchantmentLevel(Enchantments.FIRE_ASPECT, player.getMainHandItem()) > 0) return;

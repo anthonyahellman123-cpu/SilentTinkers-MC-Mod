@@ -1,5 +1,6 @@
 package com.anthonyahellman.silenttinkers.modifier;
 
+import com.anthonyahellman.silenttinkers.compat.tconstruct.TinkersCompatibility;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -28,7 +29,7 @@ public final class VenomModifier extends Modifier implements MeleeHitModifierHoo
         LivingEntity target = context.getLivingTarget();
         if (target == null || target.level().isClientSide || !target.isAlive()
                 || context.getPlayerAttacker() == null || context.getHand() != InteractionHand.MAIN_HAND
-                || context.isProjectile() || !(damageDealt > 0)) {
+                || TinkersCompatibility.isProjectile(context) || !(damageDealt > 0)) {
             return;
         }
         int duration = durationTicks(modifier.getLevel());

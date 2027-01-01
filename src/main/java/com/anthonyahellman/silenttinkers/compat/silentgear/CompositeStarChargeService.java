@@ -1,6 +1,7 @@
 package com.anthonyahellman.silenttinkers.compat.silentgear;
 
 import com.anthonyahellman.silenttinkers.SilentTinkersMod;
+import com.anthonyahellman.silenttinkers.compat.tconstruct.TinkersCompatibility;
 import com.anthonyahellman.silenttinkers.material.AlloyComposition;
 import com.anthonyahellman.silenttinkers.material.AlloyPayload;
 import com.anthonyahellman.silenttinkers.material.AlloyStatSnapshot;
@@ -91,8 +92,15 @@ public final class CompositeStarChargeService {
             if (output.getItem() instanceof IMaterialItem materialItem) {
                 MaterialVariantId current = materialItem.getMaterial(output);
                 MaterialVariantId charged = chargeVariant(current, level);
-                materialItem.setMaterialForced(output, charged);
-                writePartPayload(output, charged);
+                // Stage the rewrite on a copy so a custom material item cannot leave
+                // the original half-charged if it cannot read the standard NBT key.
+                ItemStack candidate = output.copy();
+                candidate.setTag(TinkersCompatibility.withMaterialTag(candidate.getTag(), charged));
+                if (!charged.equals(materialItem.getMaterial(candidate))) {
+                    throw new IllegalStateException("Material item rejected the charged variant");
+                }
+                writePartPayload(candidate, charged);
+                output.setTag(candidate.getTag());
                 logSuccess(output, level, 1);
                 return true;
             }

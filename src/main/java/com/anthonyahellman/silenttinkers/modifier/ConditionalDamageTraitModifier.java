@@ -1,5 +1,6 @@
 package com.anthonyahellman.silenttinkers.modifier;
 
+import com.anthonyahellman.silenttinkers.compat.tconstruct.TinkersCompatibility;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import slimeknights.tconstruct.common.TinkerTags;
@@ -30,7 +31,7 @@ public final class ConditionalDamageTraitModifier extends Modifier implements Me
     public float getMeleeDamage(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context,
                                float baseDamage, float damage) {
         LivingEntity target = context.getLivingTarget();
-        if (target == null || context.getPlayerAttacker() == null || context.isProjectile()
+        if (target == null || context.getPlayerAttacker() == null || TinkersCompatibility.isProjectile(context)
                 || context.getHand() != InteractionHand.MAIN_HAND || !tool.hasTag(TinkerTags.Items.MELEE)
                 || (profile.weaponOnly && !tool.hasTag(TinkerTags.Items.MELEE_WEAPON))) return damage;
         return damage + profile.bonus(modifier.getLevel(), target.isInvertedHealAndHarm(),
