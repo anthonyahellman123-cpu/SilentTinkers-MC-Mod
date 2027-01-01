@@ -69,10 +69,10 @@ estimates remain provisional.
   modifiers, live material datapack overrides for custom ODM stats.
 - Dedicated server and multiplayer checks, interactions with ATM9 protection
   mods and movement anti-cheat, component tooltips/recipe viewer integration.
-- The branch's core dependencies still require TConstruct 3.11.2.166 and
-  Mantle 1.11.104. Stock ATM9's recorded list uses older builds; update the
-  two base mods for development testing rather than lowering the core minimum
-  version without compatibility validation.
+- Stock ATM9 is the minimum target: Forge 47.4.0, TConstruct 3.10.2.92,
+  Mantle 1.11.79. Do not update pack dependencies just for Silent Tinkers.
+  Newer 1.20.1 dependency versions remain open; see [compatibility policy](COMPATIBILITY.md).
+  Full ATM9 startup and gameplay are manual acceptance criteria.
 
 ### Component service and steam interoperability
 - Non-frame components retain separate condition in their existing saved material payload; older equipment starts unworn. Attachment wears the anchor/launcher; each 40 active ticks wears the cable/anchor, each 40 boost ticks wears canisters and active launchers. Creative use does not wear parts.

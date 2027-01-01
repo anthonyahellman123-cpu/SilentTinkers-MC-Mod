@@ -26,21 +26,21 @@ side="BOTH"
 [[dependencies.${mod_id}]]
 modId="tconstruct"
 mandatory=true
-versionRange="[3.11.2.166,)"
+versionRange="[${tconstruct_min_version},)"
 ordering="AFTER"
 side="BOTH"
 
 [[dependencies.${mod_id}]]
 modId="mantle"
 mandatory=true
-versionRange="[1.11.104,)"
+versionRange="[${mantle_min_version},)"
 ordering="AFTER"
 side="BOTH"
 
 [[dependencies.${mod_id}]]
 modId="silentgear"
 mandatory=true
-versionRange="[3.6.7,)"
+versionRange="[${silentgear_version},)"
 ordering="AFTER"
 side="BOTH"
 

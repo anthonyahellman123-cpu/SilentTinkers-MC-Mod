@@ -13,6 +13,19 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: atm9-minimum
+            forge: '47.4.0'
+            mantle: '1.11.79'
+            tconstruct: '3.10.2.92'
+          - profile: newer-known
+            forge: '47.4.10'
+            mantle: '1.11.104'
+            tconstruct: '3.11.2.166'
+    name: build (${{ matrix.profile }})
 
     steps:
       - name: Check out repository
@@ -31,13 +44,33 @@ jobs:
         run: chmod +x gradlew
 
       - name: Build mod
-        run: ./gradlew build --stacktrace
+        env:
+          FORGE_VERSION: ${{ matrix.forge }}
+          MANTLE_VERSION: ${{ matrix.mantle }}
+          TCONSTRUCT_VERSION: ${{ matrix.tconstruct }}
+        run: |
+          ./gradlew build --stacktrace \
+            "-Pforge_version=$FORGE_VERSION" \
+            "-Pmantle_version=$MANTLE_VERSION" \
+            "-Ptconstruct_version=$TCONSTRUCT_VERSION"
+
+      - name: Verify distributable jar and open dependency ranges
+        run: python3 .github/scripts/verify_compatibility_jar.py build/libs
+
+      - name: Upload regression test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: silent-tinkers-tests-${{ matrix.profile }}-${{ github.sha }}
+          path: build/test-results/test/*.xml
+          if-no-files-found: warn
+          retention-days: 30
 
       - name: Upload built mod
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: silent-tinkers-${{ github.sha }}
+          name: silent-tinkers-${{ matrix.profile }}-${{ github.sha }}
           path: build/libs/*.jar
           if-no-files-found: error
           retention-days: 90
