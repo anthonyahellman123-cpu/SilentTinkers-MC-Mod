@@ -5,6 +5,10 @@ import com.anthonyahellman.silenttinkers.material.AlloyComposition;
 import com.anthonyahellman.silenttinkers.material.TraitContributionLevel;
 import com.anthonyahellman.silenttinkers.config.SilentTinkersConfig;
 import slimeknights.tconstruct.library.tools.part.IMaterialItem;
+import slimeknights.tconstruct.library.tools.part.IToolPart;
+import slimeknights.tconstruct.tools.stats.HeadMaterialStats;
+import slimeknights.tconstruct.library.materials.definition.MaterialVariantId;
+import com.anthonyahellman.silenttinkers.recipe.CompositePickHeadCastingRecipe;
 import com.anthonyahellman.silenttinkers.material.MaterialDiscoveryState;
 import com.anthonyahellman.silenttinkers.material.MaterialProfile;
 import com.anthonyahellman.silenttinkers.compat.tconstruct.TinkersStatReader;
@@ -33,27 +37,28 @@ public final class OdmMaterialResolver {
         if (stack.is(ItemTags.PLANKS)) return Optional.of(OdmMaterialStats.WOOD);
         boolean iron = stack.is(Items.IRON_INGOT);
         boolean diamond = stack.is(Items.DIAMOND);
-        if (id.getNamespace().equals("allthemodium")) {
-            switch (id.getPath()) {
-                case "allthemodium_ingot": return Optional.of(new OdmMaterialStats(6000, 13, 5, 96, 1.55, 1.35, 4.6, 16000, 1.4, 0, 0));
-                case "vibranium_ingot": return Optional.of(new OdmMaterialStats(12000, 16, 7, 108, 1.8, 1.55, 4.9, 24000, 1.65, 0, 0));
-                case "unobtainium_ingot": return Optional.of(new OdmMaterialStats(24000, 20, 10, 120, 2, 1.8, 5.2, 40000, 2, 0, 0));
-                default: break;
+        var special = OdmTinkersMaterial.specialIngot(id.toString());
+        if (special.isPresent()) return special;
+        // A Tinkers part's registered item ID is not its actual material. Resolve the
+        // material ID and stat type before the raw-item or Silent Gear lookup. Never
+        // interpret outer alloy tags on an unrelated part as material identity.
+        if (stack.getItem() instanceof IMaterialItem materialItem) {
+            if (!(materialItem instanceof IToolPart part) || !HeadMaterialStats.ID.equals(part.getStatType()))
+                return Optional.empty();
+            try {
+                MaterialVariantId variant = materialItem.getMaterial(stack);
+                if (CompositePickHeadCastingRecipe.MATERIAL.equals(variant.getId())) {
+                    return OdmTinkersMaterial.composite(variant.getVariant(), OdmMaterialResolver::movementTraits);
+                }
+                if (!part.canUseMaterial(variant.getId())) return Optional.empty();
+                return fromTinkersMaterial(variant.getId());
+            } catch (RuntimeException | LinkageError ex) {
+                return Optional.empty();
             }
         }
-        if (id.getNamespace().equals("iceandfire") && id.getPath().matches("dragonsteel_(fire|ice|lightning)_ingot")) {
-            return Optional.of(new OdmMaterialStats(3500, 10, 4, 90, 1.5, 1.4, 4.5, 12000, 1.3, 0, 0));
-        }
-        if (stack.is(ModItems.COMPOSITE_ALLOY_SAMPLE.get()) || stack.getItem() instanceof IMaterialItem) {
-            var composition = AlloyPayload.read(stack);
-            if (composition.isPresent()) {
-                // Use the evaluated snapshot, never a placeholder head stat. Armor and
-                // projectile speed aren't in the v1 core snapshot, so retain conservative estimates.
-                int[] traits = movementTraits(composition.get());
-                return AlloyPayload.readStats(stack).map(s -> OdmMaterialStats.fromGear(s.durability(),
-                        15 + 4 * Math.log(Math.max(1, s.durability() / 250)), 4, 1,
-                        traits[0], traits[1], traits[2]));
-            }
+        if (stack.is(ModItems.COMPOSITE_ALLOY_SAMPLE.get())) {
+            return AlloyPayload.read(stack).flatMap(composition -> AlloyPayload.readStats(stack)
+                    .flatMap(stats -> OdmTinkersMaterial.evaluated(composition, stats, OdmMaterialResolver::movementTraits)));
         }
         try {
             var material = GearApi.getMaterial(stack);
@@ -115,7 +120,11 @@ public final class OdmMaterialResolver {
         return MaterialDiscoveryState.current().flatMap(snapshot -> snapshot.index().get(item))
                 .filter(candidate -> !candidate.ambiguous())
                 .map(candidate -> candidate.profiles().get(MaterialProfile.Ecosystem.TINKERS_CONSTRUCT))
-                .flatMap(profile -> TinkersStatReader.read(profile.materialId()))
-                .map(stats -> OdmMaterialStats.fromGear(stats.headDurability(), 15, 4, 1, 0, 0, 0));
+                .flatMap(profile -> fromTinkersMaterial(profile.materialId()));
+    }
+
+    private static Optional<OdmMaterialStats> fromTinkersMaterial(net.minecraft.resources.ResourceLocation materialId) {
+        return TinkersStatReader.read(materialId)
+                .flatMap(stats -> OdmTinkersMaterial.nativeHead(materialId.toString(), stats.headDurability()));
     }
 }

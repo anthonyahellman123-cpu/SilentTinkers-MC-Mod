@@ -81,3 +81,17 @@ estimates remain provisional.
 - Input-only Forge fluid handler accepts the forge:steam tag (including native tank-only Silent Tinkers steam and GTCEu steam). Optional Mekanism 1.20.1 steam gas input uses the same pooled charge; non-steam is rejected. No external extraction, no weight. Water + coal fallback and tank-to-tank recipe remain.
 - Live pack testing is required for external machine filling and worn-side movement.
 - Encoded composite head parts and composite alloy samples can now bind directly to ODM components. Their evaluated durability is preserved and known Light/Heavy/Accelerate trait contributions use the same alloy thresholds as the tool bridge, capped by the existing reduced ODM movement bonus. The v1 snapshot does not include native armor/projectile stats, so these remain conservative estimates.
+
+### Alpha.3 source identity
+
+- Bind native Tinkers **head-stat** tool parts using their registered material ID
+  and real positive head durability, not the item's registry name. Handles,
+  bindings and other stat types are not accepted as structural head feedstock.
+- For Silent Tinkers composite cast parts, the encoded Tinkers material variant
+  is authoritative. Missing, malformed or zero-durability snapshots are refused;
+  a separately attached item payload cannot override the variant. Composite
+  samples still use their evaluated sample payload.
+- Preserve the existing raw-ingot balance for recognized ATM metals/Dragonsteel
+  when matching a native Tinkers material ID. Other Tinkers materials use the
+  existing conservative head-based ODM conversion. Native head traits are not
+  automatically assumed to have equivalent Silent Gear movement effects.

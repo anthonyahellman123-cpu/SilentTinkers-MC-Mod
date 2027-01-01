@@ -53,3 +53,15 @@ Repeat with the newer-known dependency pair as feasible. Build and unit tests
 do not substitute for a complete pack startup or a runtime gameplay test.
 If a future dependency changes a used API, add a narrow adapter and
 regression test; impose an upper bound only for a confirmed incompatibility.
+
+### Stock ATM9 runtime observation (alpha.2)
+
+A user-provided `latest.log` recorded `SCAN_READY` (128 Silent Gear definitions,
+77 Tinkers materials, 38 preserved native matches, 47 SG→Tinkers candidates,
+22 runtime-ready, 25 deferred physical forms, 31 Tinkers sources ready,
+0 bootstrap pending, 47 quarantined including an ambiguous material). No
+Silent Tinkers ERROR lines were recorded in that log. This is evidence of
+successful initialization, not proof of in-world casting, trait execution,
+ODM flight, steam transfer, or reverse-bridge material parity. Deferred and
+quarantined entries require role/physical-form validation rather than dummy
+stats or forced automatic registration.
