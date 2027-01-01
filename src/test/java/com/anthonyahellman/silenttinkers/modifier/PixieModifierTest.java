@@ -7,6 +7,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 final class PixieModifierTest {
     @Test
+    void invalidAndExcessLevelsFailSafe() {
+        assertEquals(0.0, PixieModifier.chanceForLevel(0, EquipmentSlot.MAINHAND));
+        assertEquals(0.0, PixieModifier.chanceForLevel(-1, EquipmentSlot.MAINHAND));
+        assertEquals(0.05, PixieModifier.chanceForLevel(99, EquipmentSlot.MAINHAND), 0.0000001);
+        assertEquals(0.0, PixieModifier.chanceForLevel(4, EquipmentSlot.HEAD));
+    }
+
+    @Test
     void percentageLevelsScaleToSilentCompatFullHandChances() {
         assertEquals(0.0125, PixieModifier.chanceForLevel(1, EquipmentSlot.MAINHAND), 0.000_000_1);
         assertEquals(0.0250, PixieModifier.chanceForLevel(2, EquipmentSlot.MAINHAND), 0.000_000_1);

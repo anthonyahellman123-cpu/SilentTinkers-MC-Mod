@@ -29,17 +29,43 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** First real Tinkers part produced from a dynamic Silent Gear alloy. */
+/** Tinkers head-stat parts produced from a dynamic Silent Gear alloy. */
 public final class CompositePickHeadCastingRecipe extends AbstractCastingRecipe {
     public static final MaterialId MATERIAL = new MaterialId(SilentTinkersMod.MOD_ID, "composite_alloy");
-    private static final int COST = 2 * FluidValues.INGOT;
-    private static final TagKey<Item> PICK_HEAD_CASTS = TagKey.create(
-            Registries.ITEM, new ResourceLocation("tconstruct", "casts/multi_use/pick_head"));
+    public enum Part {
+        PICK_HEAD("pick_head", 2), SMALL_AXE_HEAD("small_axe_head", 2),
+        SMALL_BLADE("small_blade", 2), ADZE_HEAD("adze_head", 2),
+        HAMMER_HEAD("hammer_head", 8), BROAD_AXE_HEAD("broad_axe_head", 8),
+        BROAD_BLADE("broad_blade", 8), LARGE_PLATE("large_plate", 4);
+        public final String id;
+        public final int ingots;
+        Part(String id, int ingots) { this.id = id; this.ingots = ingots; }
+        public String serializerId() { return "composite_" + id + "_casting"; }
+        public ItemStack display(MaterialVariantId variant) {
+            return switch (this) {
+                case PICK_HEAD -> TinkerToolParts.pickHead.get().withMaterialForDisplay(variant);
+                case SMALL_AXE_HEAD -> TinkerToolParts.smallAxeHead.get().withMaterialForDisplay(variant);
+                case SMALL_BLADE -> TinkerToolParts.smallBlade.get().withMaterialForDisplay(variant);
+                case ADZE_HEAD -> TinkerToolParts.adzeHead.get().withMaterialForDisplay(variant);
+                case HAMMER_HEAD -> TinkerToolParts.hammerHead.get().withMaterialForDisplay(variant);
+                case BROAD_AXE_HEAD -> TinkerToolParts.broadAxeHead.get().withMaterialForDisplay(variant);
+                case BROAD_BLADE -> TinkerToolParts.broadBlade.get().withMaterialForDisplay(variant);
+                case LARGE_PLATE -> TinkerToolParts.largePlate.get().withMaterialForDisplay(variant);
+            };
+        }
+    }
+    private final Part part;
     private static final Set<String> LOGGED_MISSING_STAT_PAYLOADS = ConcurrentHashMap.newKeySet();
 
     public CompositePickHeadCastingRecipe(ResourceLocation id) {
+        this(id, Part.PICK_HEAD);
+    }
+
+    public CompositePickHeadCastingRecipe(ResourceLocation id, Part part) {
         super(TinkerRecipeTypes.CASTING_TABLE.get(), id, "silent_gear_alloys",
-                Ingredient.of(PICK_HEAD_CASTS), false, false);
+                Ingredient.of(TagKey.create(Registries.ITEM,
+                        new ResourceLocation("tconstruct", "casts/multi_use/" + part.id))), false, false);
+        this.part = part;
     }
 
     @Override
@@ -51,7 +77,7 @@ public final class CompositePickHeadCastingRecipe extends AbstractCastingRecipe 
 
     @Override
     public int getFluidAmount(ICastingContainer inventory) {
-        return COST;
+        return part.ingots * FluidValues.INGOT;
     }
 
     @Override
@@ -79,7 +105,7 @@ public final class CompositePickHeadCastingRecipe extends AbstractCastingRecipe 
             String encoded = AlloyVariantCodec.encode(composition, starChargeLevel, sourceStats, visualSource);
             MaterialVariantId variant = MaterialVariantId.create(MATERIAL, encoded);
 
-            ItemStack part = TinkerToolParts.pickHead.get().withMaterialForDisplay(variant);
+            ItemStack part = this.part.display(variant);
             AlloyPayload.write(part, composition, starChargeLevel, sourceStats, visualSource);
 
             MaterialVariantId stored = IMaterialItem.getMaterialFromStack(part);
@@ -119,11 +145,11 @@ public final class CompositePickHeadCastingRecipe extends AbstractCastingRecipe 
 
     @Override
     public ItemStack getResultItem(RegistryAccess access) {
-        return TinkerToolParts.pickHead.get().withMaterialForDisplay(MATERIAL);
+        return part.display(MATERIAL);
     }
 
     @Override
     public RecipeSerializer<?> getSerializer() {
-        return ModRecipes.COMPOSITE_PICK_HEAD_CASTING.get();
+        return ModRecipes.COMPOSITE_HEAD_CASTING.get(part).get();
     }
 }

@@ -1,0 +1,181 @@
+{
+  "type": "silentgear:standard",
+  "simple": true,
+  "harvest_tier": "minecraft:gold",
+  "availability": {
+    "tier": 2,
+    "categories": [
+      "metal"
+    ],
+    "visible": true,
+    "gear_blacklist": [],
+    "can_salvage": true
+  },
+  "crafting_items": {
+    "main": {
+      "tag": "forge:ingots/gold"
+    }
+  },
+  "name": {
+    "translate": "material.silentgear.gold"
+  },
+  "stats": {
+    "main": {
+      "durability": 32,
+      "armor_durability": 7,
+      "enchantment_value": 22,
+      "rarity": 50,
+      "charging_value": 1.2,
+      "harvest_speed": 12,
+      "melee_damage": 0,
+      "magic_damage": 4,
+      "attack_speed": 0,
+      "attack_speed/hoe": -2,
+      "ranged_damage": 0,
+      "ranged_speed": 0.3,
+      "projectile_speed": 1.1,
+      "projectile_accuracy": 1,
+      "armor": 11,
+      "armor/helmet": 2,
+      "armor/chestplate": 5,
+      "armor/leggings": 3,
+      "armor/boots": 1,
+      "magic_armor": 8
+    },
+    "rod": {
+      "harvest_speed": {
+        "add": 3
+      }
+    },
+    "tip": {
+      "durability": {
+        "add": 16
+      },
+      "armor_durability": {
+        "add": 1
+      },
+      "harvest_speed": {
+        "add": 6
+      },
+      "magic_damage": {
+        "add": 2
+      },
+      "ranged_speed": {
+        "add": 0.2
+      },
+      "rarity": {
+        "add": 30
+      }
+    },
+    "coating": {
+      "durability": {
+        "mul2": -0.1
+      },
+      "armor_durability": {
+        "mul2": -0.1
+      },
+      "rarity": {
+        "add": 10
+      }
+    }
+  },
+  "traits": {
+    "main": [
+      {
+        "name": "silentgear:floatstoner",
+        "level": 1
+      }
+    ],
+    "rod": [
+      {
+        "name": "silentgear:bending",
+        "level": 4
+      }
+    ],
+    "tip": [
+      {
+        "name": "silentgear:malleable",
+        "level": 1
+      },
+      {
+        "name": "silentgear:soft",
+        "level": 3
+      }
+    ],
+    "coating": [
+      {
+        "name": "silentgear:brilliant",
+        "level": 1
+      },
+      {
+        "name": "silentgear:soft",
+        "level": 3
+      }
+    ]
+  },
+  "model": {
+    "main/all": [
+      {
+        "texture": "silentgear:main_generic_hc",
+        "color": "#FDFF70"
+      },
+      {
+        "texture": "silentgear:_highlight"
+      }
+    ],
+    "main/fragment": [
+      {
+        "texture": "silentgear:metal",
+        "color": "#FDFF70"
+      }
+    ],
+    "rod/all": [
+      {
+        "texture": "silentgear:rod_generic_lc",
+        "color": "#FDFF70"
+      }
+    ],
+    "rod/part": [
+      {
+        "texture": "silentgear:rod",
+        "color": "#FDFF70"
+      }
+    ],
+    "tip/all": [
+      {
+        "texture": "silentgear:tip_smooth",
+        "color": "#FDFF70"
+      }
+    ],
+    "tip/part": [
+      {
+        "texture": "silentgear:tip_base"
+      },
+      {
+        "texture": "silentgear:tip",
+        "color": "#FDFF70"
+      },
+      {
+        "texture": "silentgear:tip_shine"
+      }
+    ],
+    "coating/all": [
+      {
+        "texture": "silentgear:main_generic_hc",
+        "color": "#FDFF70"
+      },
+      {
+        "texture": "silentgear:_highlight"
+      }
+    ],
+    "coating/part": [
+      {
+        "texture": "silentgear:coating_material",
+        "color": "#FDFF70"
+      },
+      {
+        "texture": "silentgear:coating_jar"
+      }
+    ]
+  }
+}

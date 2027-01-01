@@ -6,10 +6,17 @@ identity into Tinkers' Construct's multipart tool system.
 ## Compatibility baseline
 
 - Minecraft 1.20.1
-- Forge 47.4.10
-- Tinkers' Construct 3.11.2.166
-- Mantle 1.11.104
-- Silent Gear 3.6.7
+- Forge 47.4.0 or newer (Minecraft 1.20.1)
+- Tinkers' Construct 3.10.2.92 or newer
+- Mantle 1.11.79 or newer
+- Silent Gear 3.6.7 or newer
+- Silent Lib 8.0.0 or newer
+
+The minimum versions match the reported stock ATM9 environment. The permanent
+CI workflow also compiles and tests the formerly pinned Forge 47.4.10,
+Tinkers 3.11.2.166 and Mantle 1.11.104 profile. Install the `atm9-minimum`
+artifact; later same-platform dependencies are accepted but not guaranteed to
+be compatible beyond tested profiles. See [compatibility policy](docs/COMPATIBILITY.md).
 
 ## Design rule
 
@@ -160,8 +167,22 @@ or loads a composite tool that causes Tinkers to rebuild its stats.
 Default trait gates are 25% for the first trait, 50% for the first two traits,
 and 75% for the complete trait package. Set all three values to `0` for the
 deliberately unbalanced mode where every present ingredient receives its full
-native package. Ingredients with no matching Tinkers material are skipped for
-traits but still contribute to Silent Gear's evaluated numeric stats.
+native package. Ingredients without a matching Tinkers material still contribute
+numeric stats and can also receive explicit Silent Gear trait adapters. Unknown
+or unavailable traits are diagnosed without making the material unusable.
+
+The current adapters cover Magnetic (partial), Pixilate, Venom, Bending, Brittle,
+Flexible, Malleable, Sturdy, Renew, Stellar (self-repair only), Indestructible,
+Holy, Chilled, Adamant and Aquatic (melee only), Greedy, Lustrous, Ancient,
+Fiery (melee only), Silky (native Tinkers Silk Touch), Gold Digger, Imperial,
+Lucky, Cursed, Reach, Swift Swim, Cure Poison, Cure Wither, Mighty,
+Confetti, Jabberwocky, Crackler, Floatstoner, Ignite, Racker, Refractive,
+Terminus, Vulcan, and Road Maker.
+Adapters are composition-gated, deduplicated across composite parts, and respect
+native Tinkers modifier entries. Conflicting wear and luck adapters cancel by level.
+The `TRAIT_ADAPTER_APPLICATIONS` log shows the final post-cancellation levels.
+See [the trait audit](docs/WO06-trait-audit.md) for default rates, limitations
+and the pending in-game validation matrix.
 
 Starcharge an alloy ingot before melting to test the charged path. Silent Gear's
 evaluated charged stats and the charge level are both preserved through fluid,
@@ -209,9 +230,33 @@ The intended behavior is for differently tagged fluid stacks to remain
 separate; this still needs an in-game pack test against every supported tank and
 pipe implementation.
 
+## Recommended runtime test profile
+
+Use Minecraft 1.20.1, Forge 47.4.0 and Java 17. For an isolated
+compatibility test install these exact baseline JARs alongside the minimum-profile
+Silent Tinkers build; for ATM9, keep the pack's existing dependencies:
+
+- Silent Gear 3.6.7
+- Silent Lib 8.0.0
+- Tinkers' Construct 3.10.2.92
+- Mantle 1.11.79
+
+For a second pass testing Botania Elementium/Pixilate and foreign
+materials, add SilentCompat 1.4.0, Botania 1.20.1-455-FORGE and its required
+matching Patchouli and Curios dependencies. The original reference profile
+used Patchouli 1.20.1-85-FORGE and Curios 5.14.1+1.20.1. Additional
+compatibility mods from that profile (Tinkers' Compatibility, Tinkers
+Advanced, Mekanism and others) are not mandatory for the core bridge.
+Use a separate creative test world or backup; remove older Silent Tinkers
+JARs before installing the current one. CI compilation is not a runtime
+acceptance test. For placement adapters that normally appear on SG tips or
+upgrades, use the optional [disposable-world test fixture](testing/README.md).
+
 ## Automated build
 
-Every push runs `./gradlew build` on Java 17 in GitHub Actions and uploads the
-reobfuscated jar as a workflow artifact. A green build proves compilation,
+Pushes to `main`, `unified-material-registry`, and `completion/**`, pull requests,
+and manual dispatches run `./gradlew build` on Java 17 in GitHub Actions and upload
+the reobfuscated jar as a workflow artifact (retained up to 90 days, subject to
+repository policy). The source and build workflow are committed permanently. A green build proves compilation,
 resource processing, tests, and Forge reobfuscation; Minecraft behavior still
 requires in-game validation for new runtime paths.
